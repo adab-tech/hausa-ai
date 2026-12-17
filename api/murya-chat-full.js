@@ -40,7 +40,7 @@ export default {
     const history = (Array.isArray(body.history) ? body.history : []).slice(-6)
       .filter(m => ['user','assistant'].includes(m?.role) && typeof m.text === 'string' && m.text.trim())
       .map(m => ({ role:m.role, content:m.text.slice(0,700) }));
-    for (const model of ['openai/gpt-oss-120b:free', 'openrouter/free']) {
+    for (const model of ['google/gemma-4-31b-it:free', 'openrouter/free']) {
       if (request.signal.aborted) break;
       try {
         const res = await fetch('https://openrouter.ai/api/v1/chat/completions',{
@@ -48,7 +48,7 @@ export default {
           headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
           signal:AbortSignal.any([request.signal,AbortSignal.timeout(21000)]),
           body:JSON.stringify({
-            model, max_tokens:1200, reasoning:{effort:'low',exclude:true},
+            model, max_tokens:1200, reasoning:{enabled:false,exclude:true},
             messages:[{role:'system',content:system},...history,{role:'user',content:body.text.trim()}]
           })
         });
