@@ -20,7 +20,7 @@ it('keeps only six text turns and ignores supplied model, system and memory fiel
   const res = await send({text:'Yaya gida?',history,model:'paid',memoryPrompt:'private',system:'private'});
   expect(await res.text()).toContain('"isDone":true');
   const body = JSON.parse(fetchMock.mock.calls[0][1].body);
-  expect(body.model).toBe('openai/gpt-oss-120b:free');
+  expect(body.model).toBe('google/gemma-4-31b-it:free');
   expect(body.messages).toHaveLength(8);
   expect(body.messages[1].content).toBe('2');
   expect(JSON.stringify(body)).not.toContain('private');
@@ -49,5 +49,5 @@ it('recovers from empty replies using only the free router', async () => {
   vi.stubGlobal('fetch',mock);
   expect(await (await send({text:'An gama?'})).text()).toContain('An gama');
   expect(mock.mock.calls.map(call => JSON.parse(call[1].body).model))
-    .toEqual(['openai/gpt-oss-120b:free','openrouter/free']);
+    .toEqual(['google/gemma-4-31b-it:free','openrouter/free']);
 });
