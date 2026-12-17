@@ -20,7 +20,7 @@ it('keeps only six text turns and ignores supplied model, system and memory fiel
   const res = await send({text:'Yaya gida?',history,model:'paid',memoryPrompt:'private',system:'private'});
   expect(await res.text()).toContain('"isDone":true');
   const body = JSON.parse(fetchMock.mock.calls[0][1].body);
-  expect(body.model).toBe('openrouter/free');
+  expect(body.model).toBe('openai/gpt-oss-120b:free');
   expect(body.messages).toHaveLength(8);
   expect(body.messages[1].content).toBe('2');
   expect(JSON.stringify(body)).not.toContain('private');
@@ -40,4 +40,14 @@ it('does not retry on a paid route when free quota runs out', async () => {
   vi.stubGlobal('fetch',fetchMock);
   expect((await send({text:'Yaya gida?'})).status).toBe(429);
   expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+it('recovers from empty replies using only the free router', async () => {
+  const mock = vi.fn()
+    .mockResolvedValueOnce(Response.json({choices:[{message:{content:''}}]}))
+    .mockResolvedValueOnce(Response.json({choices:[{message:{content:'An gama'}}]}));
+  vi.stubGlobal('fetch',mock);
+  expect(await (await send({text:'An gama?'})).text()).toContain('An gama');
+  expect(mock.mock.calls.map(call => JSON.parse(call[1].body).model))
+    .toEqual(['openai/gpt-oss-120b:free','openrouter/free']);
 });
