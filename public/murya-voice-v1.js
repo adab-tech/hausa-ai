@@ -1,3 +1,4 @@
+/* global self, fetch, crypto, Response, URL, Blob */
 // Murya Hausa Piper, HF revision f61d876. Keep speaker names distinct from UI indices.
 // Weights CC BY-NC-SA 4.0, ONNX Runtime Web 1.22.0 MIT.
 const dist = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/';
