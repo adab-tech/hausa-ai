@@ -1,0 +1,13 @@
+# Murya Hausa release evaluation
+
+The 200 original cases are draft review material. Reference translations illustrate one possible rendering. Native reviewers should accept equivalent Hausa and record dialect and register. Keep these items out of training and prompt examples. The school sentence is a known incident, so report that result separately.
+
+Run each case in a fresh session. Send only text, mode, vibe and addresseeGender. Keep references hidden. Record case ID, revision, promptVersion, returned model, status and reply privately. Compare the same items across releases. Separate local answers and unknown models. Report failed requests separately. Do not retry throttled calls or switch to a paid route.
+
+Shuffle blinded pairs for two native reviewers. Score meaning, grammatical agreement, spelling and contextual naturalness independently from 0 (incorrect) to 2 (acceptable), with 1 for minor errors. Adjudicate disagreements. Report paired differences per category and model with the number of completed pairs. Hold releases with new meaning reversals, gender errors or number corruption. Passing software tests alone cannot establish fluency.
+
+To score collected JSONL events offline, add id to each final event and run `node evaluation/hausa/review.mjs events.jsonl`. Review the generated stdout locally. It contains responses. Do not commit transcripts.
+
+## Corrections
+
+MURYA_APPROVED_QA is an optional server-only JSON array. Export only public, context-independent approved entries with status, originalText and correction. Exclude personal data and conversation history. Exact matches only. Never place this snapshot in VITE variables or in Git. Changes require a redeployment. An absent snapshot leaves cardinal spelling available.

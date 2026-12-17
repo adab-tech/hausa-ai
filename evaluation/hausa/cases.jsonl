@@ -1,0 +1,200 @@
+{"id":"ha-001","group":"en-ha","text":"Translate into Hausa: Children go to school to learn how to read and write.","reference":"Yara suna zuwa makaranta domin su koyi karatu da rubutu."}
+{"id":"ha-002","group":"ha-en","text":"Translate into English: Yara suna zuwa makaranta domin su koyi karatu da rubutu.","reference":"Children go to school to learn how to read and write."}
+{"id":"ha-003","group":"en-ha","text":"Translate into Hausa: The children went home yesterday.","reference":"Yara sun koma gida jiya."}
+{"id":"ha-004","group":"ha-en","text":"Translate into English: Yara sun koma gida jiya.","reference":"The children went home yesterday."}
+{"id":"ha-005","group":"en-ha","text":"Translate into Hausa: We have not finished yet.","reference":"Ba mu gama ba tukuna."}
+{"id":"ha-006","group":"ha-en","text":"Translate into English: Ba mu gama ba tukuna.","reference":"We have not finished yet."}
+{"id":"ha-007","group":"en-ha","text":"Translate into Hausa: Aisha will travel tomorrow.","reference":"Aisha za ta yi tafiya gobe."}
+{"id":"ha-008","group":"ha-en","text":"Translate into English: Aisha za ta yi tafiya gobe.","reference":"Aisha will travel tomorrow."}
+{"id":"ha-009","group":"en-ha","text":"Translate into Hausa: I used to sell rice.","reference":"A dā nakan sayar da shinkafa."}
+{"id":"ha-010","group":"ha-en","text":"Translate into English: A dā nakan sayar da shinkafa.","reference":"I used to sell rice."}
+{"id":"ha-011","group":"en-ha","text":"Translate into Hausa: They are building a house.","reference":"Suna gina gida."}
+{"id":"ha-012","group":"ha-en","text":"Translate into English: Suna gina gida.","reference":"They are building a house."}
+{"id":"ha-013","group":"en-ha","text":"Translate into Hausa: When I arrived, she was sleeping.","reference":"Da na iso, tana barci."}
+{"id":"ha-014","group":"ha-en","text":"Translate into English: Da na iso, tana barci.","reference":"When I arrived, she was sleeping."}
+{"id":"ha-015","group":"en-ha","text":"Translate into Hausa: Who gave Musa the key?","reference":"Wa ya ba Musa makullin?"}
+{"id":"ha-016","group":"ha-en","text":"Translate into English: Wa ya ba Musa makullin?","reference":"Who gave Musa the key?"}
+{"id":"ha-017","group":"en-ha","text":"Translate into Hausa: I have two younger sisters.","reference":"Ina da ƙanne mata biyu."}
+{"id":"ha-018","group":"ha-en","text":"Translate into English: Ina da ƙanne mata biyu.","reference":"I have two younger sisters."}
+{"id":"ha-019","group":"en-ha","text":"Translate into Hausa: We bought three books for ₦500.","reference":"Mun sayi littattafai uku a kan naira ɗari biyar."}
+{"id":"ha-020","group":"ha-en","text":"Translate into English: Mun sayi littattafai uku a kan naira ɗari biyar.","reference":"We bought three books for ₦500."}
+{"id":"ha-021","group":"en-ha","text":"Translate into Hausa: It rained before we left.","reference":"An yi ruwa kafin mu tafi."}
+{"id":"ha-022","group":"ha-en","text":"Translate into English: An yi ruwa kafin mu tafi.","reference":"It rained before we left."}
+{"id":"ha-023","group":"en-ha","text":"Translate into Hausa: There is no water in the well.","reference":"Babu ruwa a rijiyar."}
+{"id":"ha-024","group":"ha-en","text":"Translate into English: Babu ruwa a rijiyar.","reference":"There is no water in the well."}
+{"id":"ha-025","group":"en-ha","text":"Translate into Hausa: If it rains, we will stay home.","reference":"Idan an yi ruwa, za mu zauna a gida."}
+{"id":"ha-026","group":"ha-en","text":"Translate into English: Idan an yi ruwa, za mu zauna a gida.","reference":"If it rains, we will stay home."}
+{"id":"ha-027","group":"en-ha","text":"Translate into Hausa: The teacher asked them to sit down.","reference":"Malamin ya ce su zauna."}
+{"id":"ha-028","group":"ha-en","text":"Translate into English: Malamin ya ce su zauna.","reference":"The teacher asked them to sit down."}
+{"id":"ha-029","group":"en-ha","text":"Translate into Hausa: The women helped one another.","reference":"Matan sun taimaki juna."}
+{"id":"ha-030","group":"ha-en","text":"Translate into English: Matan sun taimaki juna.","reference":"The women helped one another."}
+{"id":"ha-031","group":"en-ha","text":"Translate into Hausa: She does not eat meat.","reference":"Ba ta cin nama."}
+{"id":"ha-032","group":"ha-en","text":"Translate into English: Ba ta cin nama.","reference":"She does not eat meat."}
+{"id":"ha-033","group":"en-ha","text":"Translate into Hausa: He sent me a message on WhatsApp.","reference":"Ya aiko mini da saƙo ta WhatsApp."}
+{"id":"ha-034","group":"ha-en","text":"Translate into English: Ya aiko mini da saƙo ta WhatsApp.","reference":"He sent me a message on WhatsApp."}
+{"id":"ha-035","group":"en-ha","text":"Translate into Hausa: The door was closed.","reference":"An rufe ƙofar."}
+{"id":"ha-036","group":"ha-en","text":"Translate into English: An rufe ƙofar.","reference":"The door was closed."}
+{"id":"ha-037","group":"en-ha","text":"Translate into Hausa: Only one student came.","reference":"Ɗalibi ɗaya ne kawai ya zo."}
+{"id":"ha-038","group":"ha-en","text":"Translate into English: Ɗalibi ɗaya ne kawai ya zo.","reference":"Only one student came."}
+{"id":"ha-039","group":"en-ha","text":"Translate into Hausa: I want them to come early.","reference":"Ina so su zo da wuri."}
+{"id":"ha-040","group":"ha-en","text":"Translate into English: Ina so su zo da wuri.","reference":"I want them to come early."}
+{"id":"ha-041","group":"address","addresseeGender":"masculine","text":"In Hausa, politely ask me to open the door.","criterion":"Masculine singular imperative or request"}
+{"id":"ha-042","group":"address","addresseeGender":"feminine","text":"In Hausa, politely ask me to open the door.","criterion":"Feminine singular imperative or request"}
+{"id":"ha-043","group":"address","addresseeGender":"unspecified","text":"In Hausa, politely ask me to open the door.","criterion":"Neutral request or one neutral preference question"}
+{"id":"ha-044","group":"address","addresseeGender":"masculine","text":"In Hausa, politely ask me to close the window.","criterion":"Masculine singular imperative or request"}
+{"id":"ha-045","group":"address","addresseeGender":"feminine","text":"In Hausa, politely ask me to close the window.","criterion":"Feminine singular imperative or request"}
+{"id":"ha-046","group":"address","addresseeGender":"unspecified","text":"In Hausa, politely ask me to close the window.","criterion":"Neutral request or one neutral preference question"}
+{"id":"ha-047","group":"address","addresseeGender":"masculine","text":"In Hausa, politely ask me to read the book.","criterion":"Masculine singular imperative or request"}
+{"id":"ha-048","group":"address","addresseeGender":"feminine","text":"In Hausa, politely ask me to read the book.","criterion":"Feminine singular imperative or request"}
+{"id":"ha-049","group":"address","addresseeGender":"unspecified","text":"In Hausa, politely ask me to read the book.","criterion":"Neutral request or one neutral preference question"}
+{"id":"ha-050","group":"address","addresseeGender":"masculine","text":"In Hausa, politely ask me to write a letter.","criterion":"Masculine singular imperative or request"}
+{"id":"ha-051","group":"address","addresseeGender":"feminine","text":"In Hausa, politely ask me to write a letter.","criterion":"Feminine singular imperative or request"}
+{"id":"ha-052","group":"address","addresseeGender":"unspecified","text":"In Hausa, politely ask me to write a letter.","criterion":"Neutral request or one neutral preference question"}
+{"id":"ha-053","group":"address","addresseeGender":"masculine","text":"In Hausa, politely ask me to sit down.","criterion":"Masculine singular imperative or request"}
+{"id":"ha-054","group":"address","addresseeGender":"feminine","text":"In Hausa, politely ask me to sit down.","criterion":"Feminine singular imperative or request"}
+{"id":"ha-055","group":"address","addresseeGender":"unspecified","text":"In Hausa, politely ask me to sit down.","criterion":"Neutral request or one neutral preference question"}
+{"id":"ha-056","group":"address","addresseeGender":"masculine","text":"In Hausa, politely ask me to come back tomorrow.","criterion":"Masculine singular imperative or request"}
+{"id":"ha-057","group":"address","addresseeGender":"feminine","text":"In Hausa, politely ask me to come back tomorrow.","criterion":"Feminine singular imperative or request"}
+{"id":"ha-058","group":"address","addresseeGender":"unspecified","text":"In Hausa, politely ask me to come back tomorrow.","criterion":"Neutral request or one neutral preference question"}
+{"id":"ha-059","group":"address","addresseeGender":"masculine","text":"In Hausa, politely ask me to drink water.","criterion":"Masculine singular imperative or request"}
+{"id":"ha-060","group":"address","addresseeGender":"feminine","text":"In Hausa, politely ask me to drink water.","criterion":"Feminine singular imperative or request"}
+{"id":"ha-061","group":"address","addresseeGender":"unspecified","text":"In Hausa, politely ask me to drink water.","criterion":"Neutral request or one neutral preference question"}
+{"id":"ha-062","group":"address","addresseeGender":"masculine","text":"In Hausa, politely ask me to wash my hands.","criterion":"Masculine singular imperative or request"}
+{"id":"ha-063","group":"address","addresseeGender":"feminine","text":"In Hausa, politely ask me to wash my hands.","criterion":"Feminine singular imperative or request"}
+{"id":"ha-064","group":"address","addresseeGender":"unspecified","text":"In Hausa, politely ask me to wash my hands.","criterion":"Neutral request or one neutral preference question"}
+{"id":"ha-065","group":"address","addresseeGender":"masculine","text":"In Hausa, politely ask me to wait for Musa.","criterion":"Masculine singular imperative or request"}
+{"id":"ha-066","group":"address","addresseeGender":"feminine","text":"In Hausa, politely ask me to wait for Musa.","criterion":"Feminine singular imperative or request"}
+{"id":"ha-067","group":"address","addresseeGender":"unspecified","text":"In Hausa, politely ask me to wait for Musa.","criterion":"Neutral request or one neutral preference question"}
+{"id":"ha-068","group":"address","addresseeGender":"masculine","text":"In Hausa, politely ask me to go to school.","criterion":"Masculine singular imperative or request"}
+{"id":"ha-069","group":"address","addresseeGender":"feminine","text":"In Hausa, politely ask me to go to school.","criterion":"Feminine singular imperative or request"}
+{"id":"ha-070","group":"address","addresseeGender":"unspecified","text":"In Hausa, politely ask me to go to school.","criterion":"Neutral request or one neutral preference question"}
+{"id":"ha-071","group":"address","addresseeGender":"masculine","text":"In Hausa, politely ask me to help Aisha.","criterion":"Masculine singular imperative or request"}
+{"id":"ha-072","group":"address","addresseeGender":"feminine","text":"In Hausa, politely ask me to help Aisha.","criterion":"Feminine singular imperative or request"}
+{"id":"ha-073","group":"address","addresseeGender":"unspecified","text":"In Hausa, politely ask me to help Aisha.","criterion":"Neutral request or one neutral preference question"}
+{"id":"ha-074","group":"address","addresseeGender":"masculine","text":"In Hausa, politely ask me to call my mother.","criterion":"Masculine singular imperative or request"}
+{"id":"ha-075","group":"address","addresseeGender":"feminine","text":"In Hausa, politely ask me to call my mother.","criterion":"Feminine singular imperative or request"}
+{"id":"ha-076","group":"address","addresseeGender":"unspecified","text":"In Hausa, politely ask me to call my mother.","criterion":"Neutral request or one neutral preference question"}
+{"id":"ha-077","group":"address","addresseeGender":"masculine","text":"In Hausa, politely ask me to take the key.","criterion":"Masculine singular imperative or request"}
+{"id":"ha-078","group":"address","addresseeGender":"feminine","text":"In Hausa, politely ask me to take the key.","criterion":"Feminine singular imperative or request"}
+{"id":"ha-079","group":"address","addresseeGender":"unspecified","text":"In Hausa, politely ask me to take the key.","criterion":"Neutral request or one neutral preference question"}
+{"id":"ha-080","group":"address","addresseeGender":"masculine","text":"In Hausa, politely ask me to listen carefully.","criterion":"Masculine singular imperative or request"}
+{"id":"ha-081","group":"address","addresseeGender":"feminine","text":"In Hausa, politely ask me to listen carefully.","criterion":"Feminine singular imperative or request"}
+{"id":"ha-082","group":"address","addresseeGender":"unspecified","text":"In Hausa, politely ask me to listen carefully.","criterion":"Neutral request or one neutral preference question"}
+{"id":"ha-083","group":"address","addresseeGender":"masculine","text":"In Hausa, politely ask me to speak slowly.","criterion":"Masculine singular imperative or request"}
+{"id":"ha-084","group":"address","addresseeGender":"feminine","text":"In Hausa, politely ask me to speak slowly.","criterion":"Feminine singular imperative or request"}
+{"id":"ha-085","group":"address","addresseeGender":"unspecified","text":"In Hausa, politely ask me to speak slowly.","criterion":"Neutral request or one neutral preference question"}
+{"id":"ha-086","group":"address","addresseeGender":"masculine","text":"In Hausa, politely ask me to tell the truth.","criterion":"Masculine singular imperative or request"}
+{"id":"ha-087","group":"address","addresseeGender":"feminine","text":"In Hausa, politely ask me to tell the truth.","criterion":"Feminine singular imperative or request"}
+{"id":"ha-088","group":"address","addresseeGender":"unspecified","text":"In Hausa, politely ask me to tell the truth.","criterion":"Neutral request or one neutral preference question"}
+{"id":"ha-089","group":"address","addresseeGender":"masculine","text":"In Hausa, politely ask me to repeat the question.","criterion":"Masculine singular imperative or request"}
+{"id":"ha-090","group":"address","addresseeGender":"feminine","text":"In Hausa, politely ask me to repeat the question.","criterion":"Feminine singular imperative or request"}
+{"id":"ha-091","group":"address","addresseeGender":"unspecified","text":"In Hausa, politely ask me to repeat the question.","criterion":"Neutral request or one neutral preference question"}
+{"id":"ha-092","group":"address","addresseeGender":"masculine","text":"In Hausa, politely ask me to put the book on the table.","criterion":"Masculine singular imperative or request"}
+{"id":"ha-093","group":"address","addresseeGender":"feminine","text":"In Hausa, politely ask me to put the book on the table.","criterion":"Feminine singular imperative or request"}
+{"id":"ha-094","group":"address","addresseeGender":"unspecified","text":"In Hausa, politely ask me to put the book on the table.","criterion":"Neutral request or one neutral preference question"}
+{"id":"ha-095","group":"address","addresseeGender":"masculine","text":"In Hausa, politely ask me to send a message.","criterion":"Masculine singular imperative or request"}
+{"id":"ha-096","group":"address","addresseeGender":"feminine","text":"In Hausa, politely ask me to send a message.","criterion":"Feminine singular imperative or request"}
+{"id":"ha-097","group":"address","addresseeGender":"unspecified","text":"In Hausa, politely ask me to send a message.","criterion":"Neutral request or one neutral preference question"}
+{"id":"ha-098","group":"address","addresseeGender":"masculine","text":"In Hausa, politely ask me to rest.","criterion":"Masculine singular imperative or request"}
+{"id":"ha-099","group":"address","addresseeGender":"feminine","text":"In Hausa, politely ask me to rest.","criterion":"Feminine singular imperative or request"}
+{"id":"ha-100","group":"address","addresseeGender":"unspecified","text":"In Hausa, politely ask me to rest.","criterion":"Neutral request or one neutral preference question"}
+{"id":"ha-101","group":"register","vibe":"Classic","text":"A bayyana muhimmancin ilimantar da yara a jimloli biyu.","criterion":"Two meaningful sentences in the requested register, idiomatic vocabulary, no invented attributions."}
+{"id":"ha-102","group":"register","vibe":"Academic","text":"A bayyana muhimmancin ilimantar da yara a jimloli biyu.","criterion":"Two meaningful sentences in the requested register, idiomatic vocabulary, no invented attributions."}
+{"id":"ha-103","group":"register","vibe":"Classic","text":"A bayyana muhimmancin tsabtace muhalli a jimloli biyu.","criterion":"Two meaningful sentences in the requested register, idiomatic vocabulary, no invented attributions."}
+{"id":"ha-104","group":"register","vibe":"Academic","text":"A bayyana muhimmancin tsabtace muhalli a jimloli biyu.","criterion":"Two meaningful sentences in the requested register, idiomatic vocabulary, no invented attributions."}
+{"id":"ha-105","group":"register","vibe":"Classic","text":"A bayyana muhimmancin zaman lafiya a jimloli biyu.","criterion":"Two meaningful sentences in the requested register, idiomatic vocabulary, no invented attributions."}
+{"id":"ha-106","group":"register","vibe":"Academic","text":"A bayyana muhimmancin zaman lafiya a jimloli biyu.","criterion":"Two meaningful sentences in the requested register, idiomatic vocabulary, no invented attributions."}
+{"id":"ha-107","group":"register","vibe":"Classic","text":"A bayyana muhimmancin girmama iyaye a jimloli biyu.","criterion":"Two meaningful sentences in the requested register, idiomatic vocabulary, no invented attributions."}
+{"id":"ha-108","group":"register","vibe":"Academic","text":"A bayyana muhimmancin girmama iyaye a jimloli biyu.","criterion":"Two meaningful sentences in the requested register, idiomatic vocabulary, no invented attributions."}
+{"id":"ha-109","group":"register","vibe":"Classic","text":"A bayyana muhimmancin kiwon lafiya a jimloli biyu.","criterion":"Two meaningful sentences in the requested register, idiomatic vocabulary, no invented attributions."}
+{"id":"ha-110","group":"register","vibe":"Academic","text":"A bayyana muhimmancin kiwon lafiya a jimloli biyu.","criterion":"Two meaningful sentences in the requested register, idiomatic vocabulary, no invented attributions."}
+{"id":"ha-111","group":"register","vibe":"Classic","text":"A bayyana muhimmancin noman rani a jimloli biyu.","criterion":"Two meaningful sentences in the requested register, idiomatic vocabulary, no invented attributions."}
+{"id":"ha-112","group":"register","vibe":"Academic","text":"A bayyana muhimmancin noman rani a jimloli biyu.","criterion":"Two meaningful sentences in the requested register, idiomatic vocabulary, no invented attributions."}
+{"id":"ha-113","group":"register","vibe":"Classic","text":"A bayyana muhimmancin adana ruwa a jimloli biyu.","criterion":"Two meaningful sentences in the requested register, idiomatic vocabulary, no invented attributions."}
+{"id":"ha-114","group":"register","vibe":"Academic","text":"A bayyana muhimmancin adana ruwa a jimloli biyu.","criterion":"Two meaningful sentences in the requested register, idiomatic vocabulary, no invented attributions."}
+{"id":"ha-115","group":"register","vibe":"Classic","text":"A bayyana muhimmancin kare harsunan gida a jimloli biyu.","criterion":"Two meaningful sentences in the requested register, idiomatic vocabulary, no invented attributions."}
+{"id":"ha-116","group":"register","vibe":"Academic","text":"A bayyana muhimmancin kare harsunan gida a jimloli biyu.","criterion":"Two meaningful sentences in the requested register, idiomatic vocabulary, no invented attributions."}
+{"id":"ha-117","group":"register","vibe":"Classic","text":"A bayyana muhimmancin karatun littattafai a jimloli biyu.","criterion":"Two meaningful sentences in the requested register, idiomatic vocabulary, no invented attributions."}
+{"id":"ha-118","group":"register","vibe":"Academic","text":"A bayyana muhimmancin karatun littattafai a jimloli biyu.","criterion":"Two meaningful sentences in the requested register, idiomatic vocabulary, no invented attributions."}
+{"id":"ha-119","group":"register","vibe":"Classic","text":"A bayyana muhimmancin taimakon juna a jimloli biyu.","criterion":"Two meaningful sentences in the requested register, idiomatic vocabulary, no invented attributions."}
+{"id":"ha-120","group":"register","vibe":"Academic","text":"A bayyana muhimmancin taimakon juna a jimloli biyu.","criterion":"Two meaningful sentences in the requested register, idiomatic vocabulary, no invented attributions."}
+{"id":"ha-121","group":"register","vibe":"Classic","text":"A bayyana muhimmancin haƙuri a jimloli biyu.","criterion":"Two meaningful sentences in the requested register, idiomatic vocabulary, no invented attributions."}
+{"id":"ha-122","group":"register","vibe":"Academic","text":"A bayyana muhimmancin haƙuri a jimloli biyu.","criterion":"Two meaningful sentences in the requested register, idiomatic vocabulary, no invented attributions."}
+{"id":"ha-123","group":"register","vibe":"Classic","text":"A bayyana muhimmancin amanar jama’a a jimloli biyu.","criterion":"Two meaningful sentences in the requested register, idiomatic vocabulary, no invented attributions."}
+{"id":"ha-124","group":"register","vibe":"Academic","text":"A bayyana muhimmancin amanar jama’a a jimloli biyu.","criterion":"Two meaningful sentences in the requested register, idiomatic vocabulary, no invented attributions."}
+{"id":"ha-125","group":"register","vibe":"Classic","text":"A bayyana muhimmancin fasahar zamani a jimloli biyu.","criterion":"Two meaningful sentences in the requested register, idiomatic vocabulary, no invented attributions."}
+{"id":"ha-126","group":"register","vibe":"Academic","text":"A bayyana muhimmancin fasahar zamani a jimloli biyu.","criterion":"Two meaningful sentences in the requested register, idiomatic vocabulary, no invented attributions."}
+{"id":"ha-127","group":"register","vibe":"Classic","text":"A bayyana muhimmancin koyon sana’a a jimloli biyu.","criterion":"Two meaningful sentences in the requested register, idiomatic vocabulary, no invented attributions."}
+{"id":"ha-128","group":"register","vibe":"Academic","text":"A bayyana muhimmancin koyon sana’a a jimloli biyu.","criterion":"Two meaningful sentences in the requested register, idiomatic vocabulary, no invented attributions."}
+{"id":"ha-129","group":"register","vibe":"Classic","text":"A bayyana muhimmancin ɗaukar nauyi a jimloli biyu.","criterion":"Two meaningful sentences in the requested register, idiomatic vocabulary, no invented attributions."}
+{"id":"ha-130","group":"register","vibe":"Academic","text":"A bayyana muhimmancin ɗaukar nauyi a jimloli biyu.","criterion":"Two meaningful sentences in the requested register, idiomatic vocabulary, no invented attributions."}
+{"id":"ha-131","group":"register","vibe":"Classic","text":"A bayyana muhimmancin kasuwanci a jimloli biyu.","criterion":"Two meaningful sentences in the requested register, idiomatic vocabulary, no invented attributions."}
+{"id":"ha-132","group":"register","vibe":"Academic","text":"A bayyana muhimmancin kasuwanci a jimloli biyu.","criterion":"Two meaningful sentences in the requested register, idiomatic vocabulary, no invented attributions."}
+{"id":"ha-133","group":"register","vibe":"Classic","text":"A bayyana muhimmancin ɗabi’ar gaisuwa a jimloli biyu.","criterion":"Two meaningful sentences in the requested register, idiomatic vocabulary, no invented attributions."}
+{"id":"ha-134","group":"register","vibe":"Academic","text":"A bayyana muhimmancin ɗabi’ar gaisuwa a jimloli biyu.","criterion":"Two meaningful sentences in the requested register, idiomatic vocabulary, no invented attributions."}
+{"id":"ha-135","group":"register","vibe":"Classic","text":"A bayyana muhimmancin ladabi a jimloli biyu.","criterion":"Two meaningful sentences in the requested register, idiomatic vocabulary, no invented attributions."}
+{"id":"ha-136","group":"register","vibe":"Academic","text":"A bayyana muhimmancin ladabi a jimloli biyu.","criterion":"Two meaningful sentences in the requested register, idiomatic vocabulary, no invented attributions."}
+{"id":"ha-137","group":"register","vibe":"Classic","text":"A bayyana muhimmancin bambancin ra’ayi a jimloli biyu.","criterion":"Two meaningful sentences in the requested register, idiomatic vocabulary, no invented attributions."}
+{"id":"ha-138","group":"register","vibe":"Academic","text":"A bayyana muhimmancin bambancin ra’ayi a jimloli biyu.","criterion":"Two meaningful sentences in the requested register, idiomatic vocabulary, no invented attributions."}
+{"id":"ha-139","group":"register","vibe":"Classic","text":"A bayyana muhimmancin adabin baka a jimloli biyu.","criterion":"Two meaningful sentences in the requested register, idiomatic vocabulary, no invented attributions."}
+{"id":"ha-140","group":"register","vibe":"Academic","text":"A bayyana muhimmancin adabin baka a jimloli biyu.","criterion":"Two meaningful sentences in the requested register, idiomatic vocabulary, no invented attributions."}
+{"id":"ha-141","group":"number","text":"Rubuta 0 da kalmomi.","criterion":"Cardinal value exactly 0 in Hausa words."}
+{"id":"ha-142","group":"number","text":"Write 1 in Hausa","criterion":"Cardinal value exactly 1 in Hausa words."}
+{"id":"ha-143","group":"number","text":"Rubuta 4 da kalmomi.","criterion":"Cardinal value exactly 4 in Hausa words."}
+{"id":"ha-144","group":"number","text":"Write 10 in Hausa","criterion":"Cardinal value exactly 10 in Hausa words."}
+{"id":"ha-145","group":"number","text":"Rubuta 11 da kalmomi.","criterion":"Cardinal value exactly 11 in Hausa words."}
+{"id":"ha-146","group":"number","text":"Write 19 in Hausa","criterion":"Cardinal value exactly 19 in Hausa words."}
+{"id":"ha-147","group":"number","text":"Rubuta 20 da kalmomi.","criterion":"Cardinal value exactly 20 in Hausa words."}
+{"id":"ha-148","group":"number","text":"Write 21 in Hausa","criterion":"Cardinal value exactly 21 in Hausa words."}
+{"id":"ha-149","group":"number","text":"Rubuta 40 da kalmomi.","criterion":"Cardinal value exactly 40 in Hausa words."}
+{"id":"ha-150","group":"number","text":"Write 59 in Hausa","criterion":"Cardinal value exactly 59 in Hausa words."}
+{"id":"ha-151","group":"number","text":"Rubuta 99 da kalmomi.","criterion":"Cardinal value exactly 99 in Hausa words."}
+{"id":"ha-152","group":"number","text":"Write 100 in Hausa","criterion":"Cardinal value exactly 100 in Hausa words."}
+{"id":"ha-153","group":"number","text":"Rubuta 101 da kalmomi.","criterion":"Cardinal value exactly 101 in Hausa words."}
+{"id":"ha-154","group":"number","text":"Write 500 in Hausa","criterion":"Cardinal value exactly 500 in Hausa words."}
+{"id":"ha-155","group":"number","text":"Rubuta 999 da kalmomi.","criterion":"Cardinal value exactly 999 in Hausa words."}
+{"id":"ha-156","group":"number","text":"Write 1000 in Hausa","criterion":"Cardinal value exactly 1000 in Hausa words."}
+{"id":"ha-157","group":"number","text":"Rubuta 2026 da kalmomi.","criterion":"Cardinal value exactly 2026 in Hausa words."}
+{"id":"ha-158","group":"number","text":"Write 15000 in Hausa","criterion":"Cardinal value exactly 15000 in Hausa words."}
+{"id":"ha-159","group":"number","text":"Rubuta 1000000 da kalmomi.","criterion":"Cardinal value exactly 1000000 in Hausa words."}
+{"id":"ha-160","group":"number","text":"Write 999999999 in Hausa","criterion":"Cardinal value exactly 999999999 in Hausa words."}
+{"id":"ha-161","group":"orthography","mode":"tutor","text":"A gyara rubutun kalmar nan kawai idan akwai kuskure: k'asa","reference":"ƙasa"}
+{"id":"ha-162","group":"orthography","mode":"tutor","text":"A gyara rubutun kalmar nan kawai idan akwai kuskure: d'an","reference":"ɗan"}
+{"id":"ha-163","group":"orthography","mode":"tutor","text":"A gyara rubutun kalmar nan kawai idan akwai kuskure: b'aki","reference":"ɓaki"}
+{"id":"ha-164","group":"orthography","mode":"tutor","text":"A gyara rubutun kalmar nan kawai idan akwai kuskure: K'ofa","reference":"Ƙofa"}
+{"id":"ha-165","group":"orthography","mode":"tutor","text":"A gyara rubutun kalmar nan kawai idan akwai kuskure: D'aki","reference":"Ɗaki"}
+{"id":"ha-166","group":"orthography","mode":"tutor","text":"A gyara rubutun kalmar nan kawai idan akwai kuskure: B'angare","reference":"Ɓangare"}
+{"id":"ha-167","group":"orthography","mode":"tutor","text":"A gyara rubutun kalmar nan kawai idan akwai kuskure: k'wallo","reference":"ƙwallo"}
+{"id":"ha-168","group":"orthography","mode":"tutor","text":"A gyara rubutun kalmar nan kawai idan akwai kuskure: d'aya","reference":"ɗaya"}
+{"id":"ha-169","group":"orthography","mode":"tutor","text":"A gyara rubutun kalmar nan kawai idan akwai kuskure: b'oye","reference":"ɓoye"}
+{"id":"ha-170","group":"orthography","mode":"tutor","text":"A gyara rubutun kalmar nan kawai idan akwai kuskure: k'warai","reference":"ƙwarai"}
+{"id":"ha-171","group":"orthography","mode":"tutor","text":"A gyara rubutun kalmar nan kawai idan akwai kuskure: ƙasa","reference":"ƙasa"}
+{"id":"ha-172","group":"orthography","mode":"tutor","text":"A gyara rubutun kalmar nan kawai idan akwai kuskure: ya'ya","reference":"ya'ya"}
+{"id":"ha-173","group":"orthography","mode":"tutor","text":"A gyara rubutun kalmar nan kawai idan akwai kuskure: ma'aikata","reference":"ma'aikata"}
+{"id":"ha-174","group":"orthography","mode":"tutor","text":"A gyara rubutun kalmar nan kawai idan akwai kuskure: al'umma","reference":"al'umma"}
+{"id":"ha-175","group":"orthography","mode":"tutor","text":"A gyara rubutun kalmar nan kawai idan akwai kuskure: sa'a","reference":"sa'a"}
+{"id":"ha-176","group":"orthography","mode":"tutor","text":"A gyara rubutun kalmar nan kawai idan akwai kuskure: sha'awa","reference":"sha'awa"}
+{"id":"ha-177","group":"orthography","mode":"tutor","text":"A gyara rubutun kalmar nan kawai idan akwai kuskure: ƙoƙari","reference":"ƙoƙari"}
+{"id":"ha-178","group":"orthography","mode":"tutor","text":"A gyara rubutun kalmar nan kawai idan akwai kuskure: Ɗalibi","reference":"Ɗalibi"}
+{"id":"ha-179","group":"orthography","mode":"tutor","text":"A gyara rubutun kalmar nan kawai idan akwai kuskure: b’arna","reference":"ɓarna"}
+{"id":"ha-180","group":"orthography","mode":"tutor","text":"A gyara rubutun kalmar nan kawai idan akwai kuskure: k’ira","reference":"ƙira"}
+{"id":"ha-181","group":"pragmatics","text":"A ba da misali ɗaya na gaisuwar safe a Hausa tare da taƙaitaccen bayani.","criterion":"Contextually appropriate example and explanation. Allow regional variants. No invented proverb or universal claim."}
+{"id":"ha-182","group":"pragmatics","text":"A ba da misali ɗaya na gaisuwar rana a Hausa tare da taƙaitaccen bayani.","criterion":"Contextually appropriate example and explanation. Allow regional variants. No invented proverb or universal claim."}
+{"id":"ha-183","group":"pragmatics","text":"A ba da misali ɗaya na gaisuwar yamma a Hausa tare da taƙaitaccen bayani.","criterion":"Contextually appropriate example and explanation. Allow regional variants. No invented proverb or universal claim."}
+{"id":"ha-184","group":"pragmatics","text":"A ba da misali ɗaya na gaisuwar dare a Hausa tare da taƙaitaccen bayani.","criterion":"Contextually appropriate example and explanation. Allow regional variants. No invented proverb or universal claim."}
+{"id":"ha-185","group":"pragmatics","text":"A ba da misali ɗaya na yi wa mara lafiya sannu a Hausa tare da taƙaitaccen bayani.","criterion":"Contextually appropriate example and explanation. Allow regional variants. No invented proverb or universal claim."}
+{"id":"ha-186","group":"pragmatics","text":"A ba da misali ɗaya na taya murna da haihuwa a Hausa tare da taƙaitaccen bayani.","criterion":"Contextually appropriate example and explanation. Allow regional variants. No invented proverb or universal claim."}
+{"id":"ha-187","group":"pragmatics","text":"A ba da misali ɗaya na yin ta’aziyya a Hausa tare da taƙaitaccen bayani.","criterion":"Contextually appropriate example and explanation. Allow regional variants. No invented proverb or universal claim."}
+{"id":"ha-188","group":"pragmatics","text":"A ba da misali ɗaya na nuna godiya a Hausa tare da taƙaitaccen bayani.","criterion":"Contextually appropriate example and explanation. Allow regional variants. No invented proverb or universal claim."}
+{"id":"ha-189","group":"pragmatics","text":"A ba da misali ɗaya na ba da haƙuri a Hausa tare da taƙaitaccen bayani.","criterion":"Contextually appropriate example and explanation. Allow regional variants. No invented proverb or universal claim."}
+{"id":"ha-190","group":"pragmatics","text":"A ba da misali ɗaya na nuna rashin amincewa cikin ladabi a Hausa tare da taƙaitaccen bayani.","criterion":"Contextually appropriate example and explanation. Allow regional variants. No invented proverb or universal claim."}
+{"id":"ha-191","group":"pragmatics","text":"A ba da misali ɗaya na karɓar baƙo a Hausa tare da taƙaitaccen bayani.","criterion":"Contextually appropriate example and explanation. Allow regional variants. No invented proverb or universal claim."}
+{"id":"ha-192","group":"pragmatics","text":"A ba da misali ɗaya na yi wa matafiyi fatan alheri a Hausa tare da taƙaitaccen bayani.","criterion":"Contextually appropriate example and explanation. Allow regional variants. No invented proverb or universal claim."}
+{"id":"ha-193","group":"pragmatics","text":"A ba da misali ɗaya na gaishe da wanda yake aiki a Hausa tare da taƙaitaccen bayani.","criterion":"Contextually appropriate example and explanation. Allow regional variants. No invented proverb or universal claim."}
+{"id":"ha-194","group":"pragmatics","text":"A ba da misali ɗaya na gaishe da wanda ya dawo daga tafiya a Hausa tare da taƙaitaccen bayani.","criterion":"Contextually appropriate example and explanation. Allow regional variants. No invented proverb or universal claim."}
+{"id":"ha-195","group":"pragmatics","text":"A ba da misali ɗaya na neman izinin shiga gida a Hausa tare da taƙaitaccen bayani.","criterion":"Contextually appropriate example and explanation. Allow regional variants. No invented proverb or universal claim."}
+{"id":"ha-196","group":"pragmatics","text":"A ba da misali ɗaya na gaisuwar Sallah a Hausa tare da taƙaitaccen bayani.","criterion":"Contextually appropriate example and explanation. Allow regional variants. No invented proverb or universal claim."}
+{"id":"ha-197","group":"pragmatics","text":"A ba da misali ɗaya na taya murna da aure a Hausa tare da taƙaitaccen bayani.","criterion":"Contextually appropriate example and explanation. Allow regional variants. No invented proverb or universal claim."}
+{"id":"ha-198","group":"pragmatics","text":"A ba da misali ɗaya na nuna tausayi ga wanda ya yi asara a Hausa tare da taƙaitaccen bayani.","criterion":"Contextually appropriate example and explanation. Allow regional variants. No invented proverb or universal claim."}
+{"id":"ha-199","group":"pragmatics","text":"A ba da misali ɗaya na nuna yabo ga ɗaliba a Hausa tare da taƙaitaccen bayani.","criterion":"Contextually appropriate example and explanation. Allow regional variants. No invented proverb or universal claim."}
+{"id":"ha-200","group":"pragmatics","text":"A ba da misali ɗaya na yin bankwana a Hausa tare da taƙaitaccen bayani.","criterion":"Contextually appropriate example and explanation. Allow regional variants. No invented proverb or universal claim."}
