@@ -1,3 +1,4 @@
+import { localTranslation } from '../lib/parallel.js';
 import React, { useState, useEffect, useRef } from 'react';
 import { gemini } from '../services/localService.ts';
 import { Languages, FileText, X, Copy, Check, Loader2, ArrowRight } from 'lucide-react';
@@ -19,6 +20,8 @@ export const DocumentTool: React.FC<{ onClose: () => void }> = ({ onClose }) => 
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
+  const [shareTranslation, setShareTranslation] = useState(false);
+  const relay = (import.meta as ImportMeta & {env?: {VITE_MURYA_CHAT_RELAY?: string}}).env?.VITE_MURYA_CHAT_RELAY === '1';
   const runId = useRef(0);
 
   useEffect(() => {
@@ -29,6 +32,17 @@ export const DocumentTool: React.FC<{ onClose: () => void }> = ({ onClose }) => 
 
   const run = async (key: string, action: Action, target: Target) => {
     if (!input.trim() || busy) return;
+    if (action === 'translate') {
+      const local = localTranslation(input,target);
+      if (local) { setError(null); setResult(local); return; }
+      if (relay && (!shareTranslation || input.length > 3900)) {
+        setResult('');
+        setError(input.length > 3900
+          ? 'A raba rubutun zuwa sassa. Kowane sashe kada ya wuce haruffa 3,900.'
+          : 'Ba a samu fassarar cikin na’ura ba. A ba da izini kafin aika rubutun zuwa OpenRouter.');
+        return;
+      }
+    }
     const id = ++runId.current;
     setBusy(key); setError(null); setResult('');
     for await (const chunk of gemini.streamDocument(input, action, target)) {
@@ -77,15 +91,21 @@ export const DocumentTool: React.FC<{ onClose: () => void }> = ({ onClose }) => 
           </label>
           <textarea
             value={input}
-            onChange={(e) => setInput(e.target.value)}
+            disabled={!!busy}
+            onChange={(e) => { setInput(e.target.value); setShareTranslation(false); setResult(''); setError(null); }}
             maxLength={30000}
             placeholder="Manna rubutunka anan… (Paste text here — up to ~30,000 characters)"
             className="flex-1 min-h-[220px] resize-none rounded-2xl bg-dyn-bg-tertiary/40 border border-dyn-border p-4 text-sm text-dyn-text-primary leading-relaxed focus:outline-none focus:border-dyn-accent/50 placeholder:text-dyn-text-muted/40 no-scrollbar"
           />
           <div className="flex justify-between items-center text-[9px] font-mono text-dyn-text-muted">
             <span>{input.length.toLocaleString()} / 30,000</span>
-            {input && <button onClick={() => { setInput(''); setResult(''); setError(null); }} className="hover:text-dyn-text-secondary uppercase tracking-wider">Goge (Clear)</button>}
+            {input && <button onClick={() => { ++runId.current; setBusy(null); setShareTranslation(false); setInput(''); setResult(''); setError(null); }} className="hover:text-dyn-text-secondary uppercase tracking-wider">Goge (Clear)</button>}
           </div>
+          {relay && <label className="text-sm text-dyn-text-secondary">
+            <input type="checkbox" disabled={!!busy} checked={shareTranslation}
+              onChange={e => setShareTranslation(e.target.checked)} /> Na yarda a aika wannan rubutu zuwa OpenRouter da mai samar da fassara idan an buƙata. Kada a aika bayanan sirri.
+            <span className="block">Allow OpenRouter and a free provider to translate this text if needed (3,900 characters max). Avoid private data. Check the translation before use.</span>
+          </label>}
           <div className="grid grid-cols-2 gap-2">
             {ACTIONS.map((a) => (
               <button

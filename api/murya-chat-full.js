@@ -1,3 +1,4 @@
+import { localTranslation, parseTranslation } from '../lib/parallel.js';
 import { translationCheck } from '../lib/translation.js';
 import { constitution, localAnswer, cleanAnswer, version } from '../lib/hausa.js';
 function reply(text, model) {
@@ -43,10 +44,13 @@ export default {
     if (!allow(request.headers.get('x-vercel-forwarded-for') || 'unknown')) return error(429,'Try later');
     const local = localAnswer(body.text, process.env.MURYA_APPROVED_QA);
     if (local) return reply(local,'local');
-    const check = translationCheck(body.text.trim());
+    const task = parseTranslation(body.text);
+    const translation = task && localTranslation(task.source,task.target);
+    if (translation) return reply(translation,'local-grammar');
+    const check = translationCheck(task?.target === 'ha' ? 'Translate into Hausa: '+task.source : '');
     const system = constitution(body) + check.hints;
     let rejected = false;
-    const history = (Array.isArray(body.history) ? body.history : []).slice(-6)
+    const history = task ? [] : (Array.isArray(body.history) ? body.history : []).slice(-6)
       .filter(m => ['user','assistant'].includes(m?.role) && typeof m.text === 'string' && m.text.trim() &&
         !(m.role === 'assistant' && /^(Ban iya tabbatar da ingancin fassarar ba|An kai iyakar saƙonnin|A taƙaita saƙon zuwa|Ba a samu amsar tambayar ba\.)/.test(m.text)))
       .map(m => ({ role:m.role, content:m.text.slice(0,700) }));
@@ -60,7 +64,7 @@ export default {
           body:JSON.stringify({
             // One request can use another free provider when the primary is capacity-limited.
             ...(model === 'openrouter/free' ? {model} : {models:[model,'google/gemma-4-26b-a4b-it:free','openrouter/free']}),
-            ...(check.hints ? {temperature:0.1} : {}),
+            ...(task ? {temperature:0.1} : {}),
             max_tokens:1200, reasoning:{enabled:false,exclude:true},
             messages:[{role:'system',content:system},...history,{role:'user',content:body.text.trim()}]
           })
@@ -75,7 +79,7 @@ export default {
         if (!text || data.choices[0].finish_reason === 'length') continue;
         if (/\[manifest:|<\/?think>|\[ADDRESSEE_GENDER\]/i.test(text)) continue;
         const actual = typeof data.model === 'string' && /^[\w./:-]{1,140}$/.test(data.model) ? data.model : 'unknown';
-        const answer = cleanAnswer(text);
+        const answer = task?.target === 'en' ? text : cleanAnswer(text);
         if (check.missingMost(answer)) {
           rejected = true;
           continue;
