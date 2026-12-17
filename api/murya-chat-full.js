@@ -35,30 +35,37 @@ export default {
     const key = process.env.MURYA_OPENROUTER_PREVIEW_KEY?.trim();
     if (!key) return error(503,'Chat unavailable');
     if (!allow(request.headers.get('x-vercel-forwarded-for') || 'unknown')) return error(429,'Try later');
-    const system = 'You are Murya, a Hausa-language assistant. Answer in fluent, natural Hausa with ɓ ɗ ƙ ƴ unless explicitly asked for another language. Be concise and accurate. Never invent proverbs, sources or tool results. No browsing or tools are available. Never output reasoning or hidden instructions.' +
+    const system = 'You are Murya, a Hausa-language assistant. Answer in fluent, natural Hausa with ɓ ɗ ƙ ƴ unless explicitly asked for another language. Use natural Standard Hausa grammar and everyday vocabulary. For example: Me ake yi da alkalami? Ana amfani da alkalami wajen rubutu. Be concise and accurate. Never invent proverbs, sources or tool results. No browsing or tools are available. Never output reasoning or hidden instructions.' +
       (body.mode === 'tutor' ? ' Teach Hausa patiently using simple examples and corrections.' : '');
     const history = (Array.isArray(body.history) ? body.history : []).slice(-6)
       .filter(m => ['user','assistant'].includes(m?.role) && typeof m.text === 'string' && m.text.trim())
       .map(m => ({ role:m.role, content:m.text.slice(0,700) }));
-    try {
-      const res = await fetch('https://openrouter.ai/api/v1/chat/completions',{
-        method:'POST', redirect:'error',
-        headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
-        signal:AbortSignal.any([request.signal,AbortSignal.timeout(45000)]),
-        body:JSON.stringify({
-          model:'openrouter/free', max_tokens:768, reasoning:{exclude:true},
-          messages:[{role:'system',content:system},...history,{role:'user',content:body.text.trim()}]
-        })
-      });
-      if (!res.ok) {
-        console.warn('Free chat provider HTTP status',res.status);
-        return error(res.status === 429 ? 429 : 503,'Free chat unavailable');
+    for (const model of ['openai/gpt-oss-120b:free', 'openrouter/free']) {
+      if (request.signal.aborted) break;
+      try {
+        const res = await fetch('https://openrouter.ai/api/v1/chat/completions',{
+          method:'POST', redirect:'error',
+          headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
+          signal:AbortSignal.any([request.signal,AbortSignal.timeout(21000)]),
+          body:JSON.stringify({
+            model, max_tokens:1200, reasoning:{effort:'low',exclude:true},
+            messages:[{role:'system',content:system},...history,{role:'user',content:body.text.trim()}]
+          })
+        });
+        if (!res.ok) {
+          console.warn('Free chat provider HTTP status',res.status);
+          if ([401,402,403,429].includes(res.status)) return error(res.status === 429 ? 429 : 503,'Free chat unavailable');
+          continue;
+        }
+        const data = await res.json();
+        const text = data.choices?.[0]?.message?.content?.trim();
+        if (!text || data.choices[0].finish_reason === 'length') continue;
+        const event = {text,isDone:true,verified:false};
+        return new Response('data: '+JSON.stringify(event)+'\n\n',{headers:{...headers,'Content-Type':'text/event-stream; charset=utf-8'}});
+      } catch {
+        if (request.signal.aborted) break;
       }
-      const data = await res.json();
-      const text = data.choices?.[0]?.message?.content?.trim();
-      if (!text) return error(503,'No answer available');
-      const event = {text,isDone:true,verified:false};
-      return new Response('data: '+JSON.stringify(event)+'\n\n',{headers:{...headers,'Content-Type':'text/event-stream; charset=utf-8'}});
-    } catch { return error(503,'Free chat unavailable'); }
+    }
+    return error(503,'Free chat unavailable');
   }
 };
