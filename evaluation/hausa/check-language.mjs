@@ -52,7 +52,7 @@ assert.equal(localTranslation('He bought two books yesterday.','ha'),'Ya sayi li
 assert.equal(localTranslation('She did not buy thirty books.','ha'),undefined);
 const origin='https://example.org';
 const call=async text=>{
-  const r=await relay.fetch(new Request(origin+'/api/murya-chat-full',{method:'POST',
+  const r=await relay.fetch(new globalThis.Request(origin+'/api/murya-chat-full',{method:'POST',
     headers:{origin,'content-type':'application/json'},body:JSON.stringify({text,history:[{role:'user',text:'private'}]})}));
   assert.equal(r.status,200);
   return JSON.parse((await r.text()).slice(6));
@@ -64,7 +64,7 @@ let responses=[bad,good,bad,bad];
 const sent=[];
 globalThis.fetch=async (_,opts)=>{
   sent.push(JSON.parse(opts.body));
-  return Response.json({model:'fixture',choices:[{message:{content:responses.shift()}}]});
+  return globalThis.Response.json({model:'fixture',choices:[{message:{content:responses.shift()}}]});
 };
 assert.equal((await call('Write 4 in Hausa')).text,'huɗu');
 assert.equal((await call(probe)).text,good);
