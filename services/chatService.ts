@@ -32,6 +32,28 @@ export async function* unifiedExchange(
   const finalAttachments: Attachment[] = [];
   let accumulatedText = "";
 
+  if (!userAttachments?.length && mode === 'assistant') {
+    const q = text.trim().toLowerCase().replace(/[.?!]+$/, '').trim();
+    const greetings = new Map([
+      ['sannu', 'Sannu da zuwa! Ta yaya zan taimaka?'],
+      ['ina kwana', 'Lafiya lau, mun gode. Yaya gida?'],
+      ['ina wuni', 'Lafiya lau. Yaya aiki?'],
+      ['assalamu alaikum', 'Wa alaikumus salam. Barka da zuwa Murya!'],
+      ['sannu da aiki', 'Yauwa, sannu da zuwa!'],
+      ['na gode', 'Babu komai!'],
+    ]);
+    let answer = greetings.get(q);
+    const sum = q.match(/^(-?\d{1,7})\s*([+×*-])\s*(-?\d{1,7})$/);
+    if (sum) {
+      const a = Number(sum[1]), b = Number(sum[3]);
+      answer = String(sum[2] === '+' ? a+b : sum[2] === '-' ? a-b : a*b);
+    }
+    if (answer) {
+      yield { text: answer, attachments: [], groundingSources: [], isDone: true, tier: 'Local', verified: false };
+      return;
+    }
+  }
+
   const body = {
     text,
     history: history.slice(-6).map((m) => ({
@@ -53,6 +75,7 @@ export async function* unifiedExchange(
     ? "/api/murya-chat-full"
     : `${BACKEND_URL}/api/chat`;
 
+  let status = 0;
   try {
     const response = await fetch(chatUrl, {
       method: "POST",
@@ -60,6 +83,7 @@ export async function* unifiedExchange(
       body: JSON.stringify(body),
     });
 
+    status = response.status;
     if (!response.ok) {
       throw new Error(`Sovereign server returned status ${response.status}`);
     }
@@ -131,10 +155,11 @@ export async function* unifiedExchange(
     }
   } catch (err) {
     console.error("Sovereign Protocol Failure:", err);
-    const errorText =
-      "Gafara, ranka ya dade. An samu tangarda a sashen bincikenmu na 'Murya'. " +
-      "Amma kamar yadda karin magana ya nuna, 'Hargitsin duniya ba ya hana safiya wayewa'. " +
-      "Don Allah a sake gwadawa.";
+    const errorText = status === 429
+      ? "An kai iyakar saƙonnin da za a iya aikawa a yanzu. A sake gwadawa daga baya."
+      : status === 400 || status === 413
+      ? "A taƙaita saƙon zuwa haruffa dubu huɗu ko ƙasa da haka."
+      : "Ba a samu amsar tambayar ba. A sake gwadawa daga baya. Har yanzu ana iya amfani da Saurara.";
     yield {
       text: errorText,
       attachments: [],
@@ -212,25 +237,13 @@ export async function connectLive(
   // as a query param (backend reads it from either place, see contributor.py).
   params.set("contributor_id", getContributorId());
 
-  // A build-time API key means this is talking to a private/firewalled
-  // deployment (see backend/auth.py, backend/docs/deployment.md). The
-  // public default (this key unset) skips this entirely -- no extra round
-  // trip before every live-voice session for a secret that doesn't exist
-  // in that mode. When it IS set, exchange it for a short-lived, single-
-  // use ticket over a normal header-authenticated HTTP call rather than
-  // putting the standing key itself in the WebSocket URL, where it would
-  // sit in plaintext in every proxy access log for as long as the
-  // deployment runs (see auth.issue_live_ticket's docstring).
-  const privateApiKey = (import.meta as any).env?.VITE_API_KEY;
-  if (privateApiKey) {
-    const ticketRes = await fetch(`${BACKEND_URL}/api/live/ticket`, {
-      method: "POST",
-      headers: { "X-API-Key": privateApiKey },
-    });
-    if (!ticketRes.ok) {
-      throw new Error("Could not obtain a live-session ticket (check VITE_API_KEY).");
-    }
+  // Private deployments must protect this same-origin endpoint with user authentication.
+  // Only a single-use ticket may leave the server.
+  if (import.meta.env.VITE_MURYA_PRIVATE_LIVE === '1') {
+    const ticketRes = await fetch('/api/live/ticket', { method: 'POST', redirect: 'error' });
+    if (!ticketRes.ok) throw new Error("Live ticket unavailable");
     const { ticket } = await ticketRes.json();
+    if (typeof ticket !== 'string' || !ticket) throw new Error("Invalid live ticket");
     params.set("ticket", ticket);
   }
 
