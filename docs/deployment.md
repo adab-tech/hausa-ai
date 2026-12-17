@@ -1,5 +1,16 @@
 # Deployment
 
+## Production text chat
+
+Vercel serves /api/murya-chat-full with VITE_MURYA_CHAT_RELAY=1.
+The server reads MURYA_OPENROUTER_PREVIEW_KEY (legacy name, production scope only).
+Only openrouter/free is allowed. No paid retries. Each turn accepts 4000 characters
+and six recent messages of up to 700 characters each. Only text is supported.
+Instance-level throttling is best effort. Provider limits can interrupt chat.
+Cloud voice, attachments and live sessions remain separate.
+
+## Historical deployment notes
+
 ## Current state (updated: Fly.io is now the primary backend target)
 
 Cloud Run pipeline still exists as a fallback (see below), but the active plan is:
@@ -94,8 +105,7 @@ vector. So `backend/main.py::_validate_runtime_config` enforces, in production:
   worthless a few seconds (or one connection) after being issued. No-op
   when `API_KEY` isn't configured — the public default deployment never
   calls the ticket endpoint at all, so this adds zero latency to the common
-  case. A private deployment enables the flow by setting `VITE_API_KEY` at
-  frontend build time (matching the value of the backend's `API_KEY`).
+  case. Private deployments need an authenticated same-origin POST /api/live/ticket endpoint. Enable VITE_MURYA_PRIVATE_LIVE=1 only after deploying it. Never bundle private keys in frontend variables.
 - **HTTPS** is forced by Caddy's automatic HTTPS (production) / `fly.toml`'s
   `force_https = true` (if ever redeployed to Fly). Caddy also sends HSTS
   and a strict CSP on the API domain (`deploy/Caddyfile`, a reference copy
@@ -124,12 +134,7 @@ vector. So `backend/main.py::_validate_runtime_config` enforces, in production:
   distributed attacker opening a couple of connections from each of many
   source IPs, since each `/api/live` connection runs a genuinely expensive
   Whisper+LLM+VITS pipeline on the single CPU-only VM.
-- **Still open (not yet implemented):** `/api/live`'s private-mode auth is
-  wired end to end (`VITE_API_KEY` → ticket exchange, see above), but the
-  equivalent `X-API-Key` header wiring for `/api/chat`/`/api/document`/
-  `/api/tts` in private mode is not — those calls don't currently send
-  `VITE_API_KEY` at all, so a private deployment would need to add that
-  itself for now. Also still open: an admin UI for creating/removing
+- Still open: an admin UI for creating/removing
   delegate reviewer accounts (currently a one-off Python call).
 
 ### Cloud Run (fallback, not currently used)
