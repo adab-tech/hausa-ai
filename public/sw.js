@@ -21,7 +21,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) => {
       return Promise.all(
         keys.map((key) => {
-          if (key !== CACHE_NAME) {
+          if (key.startsWith('murya-v') && !key.startsWith('murya-voice-') && key !== CACHE_NAME) {
             return caches.delete(key);
           }
         })
@@ -34,6 +34,8 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
+
+  if (url.pathname.startsWith('/api/')) return;
 
   // Stale-While-Revalidate for static assets & fonts
   if (url.origin === location.origin || url.hostname.includes('fonts.googleapis.com') || url.hostname.includes('fonts.gstatic.com')) {
