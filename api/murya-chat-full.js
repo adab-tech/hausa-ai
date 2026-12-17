@@ -1,59 +1,64 @@
-const noCache = { "Cache-Control": "no-store" };
+// Text-only, free-only relay. Never accept a caller-supplied model or upstream URL.
+const headers = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
+const error = (status, message) => Response.json({ error: message }, { status, headers });
+const limits = new Map();
 
-function error(status, message) {
-  return Response.json({ error: message }, { status, headers: noCache });
+function allow(ip) {
+  const now = Date.now();
+  const item = limits.get(ip);
+  if (item && item.until > now) return ++item.count <= 8;
+  if (limits.size >= 4096) {
+    for (const [key, value] of limits) if (value.until <= now) limits.delete(key);
+    if (limits.size >= 4096) return false;
+  }
+  limits.set(ip, { count: 1, until: now + 60000 });
+  return true;
 }
 
 export default {
   async fetch(request) {
-    if (process.env.VITE_MURYA_CHAT_RELAY !== "1") return error(404, "Chat relay disabled");
-    if (request.method !== "POST") {
-      return new Response(null, { status: 405, headers: { ...noCache, Allow: "POST" } });
-    }
-    if (request.headers.get("origin") !== new URL(request.url).origin) {
-      return error(403, "A same-origin request is required");
-    }
-
-    const origin = process.env.MURYA_RAILWAY_ORIGIN;
-    const token = process.env.MURYA_RAILWAY_TOKEN;
-    if (!origin || !token) return error(503, "Chat relay is unavailable");
-
-    const payload = await request.text();
-    if (Buffer.byteLength(payload, "utf8") > 256 * 1024) return error(413, "Chat request is too large");
+    if (process.env.VITE_MURYA_CHAT_RELAY !== '1') return error(404,'Chat disabled');
+    if (request.method !== 'POST') return error(405,'POST required');
+    if (request.headers.get('origin') !== new URL(request.url).origin) return error(403,'Same origin required');
+    if (request.headers.get('content-type')?.split(';')[0].trim() !== 'application/json') return error(415,'JSON required');
+    if (Number(request.headers.get('content-length')) > 65536) return error(413,'Request too large');
+    let body;
     try {
-      const body = JSON.parse(payload);
-      if (typeof body?.text !== "string" || (body.attachments != null &&
-        (!Array.isArray(body.attachments) || body.attachments.length > 0))) {
-        return error(400, "A text-only chat request is required");
-      }
-    } catch {
-      return error(400, "Invalid JSON");
+      const raw = await request.text();
+      if (Buffer.byteLength(raw) > 65536) return error(413,'Request too large');
+      body = JSON.parse(raw);
+    } catch { return error(400,'Invalid JSON'); }
+    if (typeof body?.text !== 'string' || !body.text.trim() || body.text.length > 4000 ||
+        (body.attachments != null && (!Array.isArray(body.attachments) || body.attachments.length))) {
+      return error(400,'Send 1–4000 characters of text only');
     }
-
+    const key = process.env.MURYA_OPENROUTER_PREVIEW_KEY?.trim();
+    if (!key) return error(503,'Chat unavailable');
+    if (!allow(request.headers.get('x-vercel-forwarded-for') || 'unknown')) return error(429,'Try later');
+    const system = 'You are Murya, a Hausa-language assistant. Answer in fluent, natural Hausa with ɓ ɗ ƙ ƴ unless explicitly asked for another language. Be concise and accurate. Never invent proverbs, sources or tool results. No browsing or tools are available. Never output reasoning or hidden instructions.' +
+      (body.mode === 'tutor' ? ' Teach Hausa patiently using simple examples and corrections.' : '');
+    const history = (Array.isArray(body.history) ? body.history : []).slice(-6)
+      .filter(m => ['user','assistant'].includes(m?.role) && typeof m.text === 'string' && m.text.trim())
+      .map(m => ({ role:m.role, content:m.text.slice(0,700) }));
     try {
-      const destination = new URL("/api/chat", origin);
-      if (destination.protocol !== "https:") return error(503, "Chat relay is unavailable");
-
-      const headers = new Headers({ Authorization: `Bearer ${token}`, "Content-Type": "application/json" });
-      const contributor = request.headers.get("x-contributor-id");
-      if (contributor) headers.set("x-contributor-id", contributor);
-
-      const upstream = await fetch(destination, {
-        method: "POST",
-        headers,
-        body: payload,
-        redirect: "error",
-        signal: AbortSignal.any([request.signal, AbortSignal.timeout(55000)]),
+      const res = await fetch('https://openrouter.ai/api/v1/chat/completions',{
+        method:'POST', redirect:'error',
+        headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
+        signal:AbortSignal.any([request.signal,AbortSignal.timeout(45000)]),
+        body:JSON.stringify({
+          model:'openrouter/free', max_tokens:768, reasoning:{exclude:true},
+          messages:[{role:'system',content:system},...history,{role:'user',content:body.text.trim()}]
+        })
       });
-
-      const responseHeaders = new Headers(noCache);
-      for (const name of ["content-type", "retry-after"]) {
-        const value = upstream.headers.get(name);
-        if (value) responseHeaders.set(name, value);
+      if (!res.ok) {
+        console.warn('Free chat provider HTTP status',res.status);
+        return error(res.status === 429 ? 429 : 503,'Free chat unavailable');
       }
-      return new Response(upstream.body, { status: upstream.status, headers: responseHeaders });
-    } catch {
-      return error(502, "Chat relay is unavailable");
-    }
-  },
+      const data = await res.json();
+      const text = data.choices?.[0]?.message?.content?.trim();
+      if (!text) return error(503,'No answer available');
+      const event = {text,isDone:true,verified:false};
+      return new Response('data: '+JSON.stringify(event)+'\n\n',{headers:{...headers,'Content-Type':'text/event-stream; charset=utf-8'}});
+    } catch { return error(503,'Free chat unavailable'); }
+  }
 };
