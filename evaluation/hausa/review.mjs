@@ -1,3 +1,6 @@
+import { URL } from 'node:url';
+import process from 'node:process';
+import console from 'node:console';
 import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 const read = path => readFileSync(path,'utf8').split(/\r?\n/).filter(Boolean).map(line => JSON.parse(line));

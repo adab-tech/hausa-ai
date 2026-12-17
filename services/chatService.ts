@@ -323,10 +323,12 @@ export async function* streamDocument(
   target: "ha" | "en"
 ): AsyncGenerator<{ text: string; isDone: boolean; error?: string }> {
   try {
-    const res = await fetch(`${BACKEND_URL}/api/document`, {
+    const env = (import.meta as ImportMeta & {env?: {VITE_MURYA_CHAT_RELAY?: string}}).env;
+    const relay = action === 'translate' && env?.VITE_MURYA_CHAT_RELAY === '1';
+    const res = await fetch(relay ? '/api/murya-chat-full' : `${BACKEND_URL}/api/document`, {
       method: "POST",
       headers: withContributor({ "Content-Type": "application/json" }),
-      body: JSON.stringify({ text, action, target }),
+      body: JSON.stringify(relay ? { text: 'Translate into '+(target === 'ha' ? 'Hausa' : 'English')+': '+text } : { text, action, target }),
     });
     if (!res.ok || !res.body) {
       yield { text: "", isDone: true, error: "An samu kuskure. A sake gwadawa." };
