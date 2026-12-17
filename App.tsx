@@ -73,7 +73,7 @@ const App: React.FC = () => {
   const { isLiveActive, volume, callDuration, voiceStatus, toggleLiveVoice } =
     useLiveVoice(speakerId, addresseeGender, setMessages, showToast);
 
-  const { playingSpeechId, handlePlaySpeech } = useTtsPlayback(speakerId, showToast);
+  const { playingSpeechId, handlePlaySpeech, localVoiceAvailable } = useTtsPlayback(speakerId, showToast);
 
   // A one-time nudge toward the MOS listening test (/listen), shown only
   // after someone has actually heard the voice a couple of times this
@@ -225,6 +225,9 @@ const App: React.FC = () => {
         )}
 
         <InputConsole
+          readingDraft={playingSpeechId === 'draft:local'}
+          onReadDraft={(playingSpeechId === 'draft:local' || (!isLiveActive && localVoiceAvailable))
+            ? () => handlePlaySpeech(inputText, 'draft:local') : undefined}
           inputText={inputText}
           setInputText={setInputText}
           attachments={attachments}
