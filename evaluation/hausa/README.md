@@ -11,3 +11,11 @@ To score collected JSONL events offline, add id to each final event and run `nod
 ## Corrections
 
 MURYA_APPROVED_QA is an optional server-only JSON array. Export only public, context-independent approved entries with status, originalText and correction. Exclude personal data and conversation history. Exact matches only. Never place this snapshot in VITE variables or in Git. Changes require a redeployment. An absent snapshot leaves cardinal spelling available.
+
+## Candidate checks
+
+Run `node evaluation/hausa/check-language.mjs` at repository root with Node 22 or newer. It uses mocked responses, no API token and no real requests. It checks the filters against 40 existing references, which are now development material. Do not use the pass count as a model score. Reserve fresh cases for blind review. Treat a local-abstention event as withheld, even when isDone is true.
+
+For level matching, run `python evaluation/hausa/saurara_bench.py --out fresh-results path/to/clip.wav` with mono PCM16, NumPy, SciPy and FFmpeg installed. Provide more files as separate arguments with unique stems. The output directory must be new. A failed check exits nonzero. Listen to trimmed boundaries before using any copy.
+
+The purchase regression covers 160 combinations of five subjects, two polarities, definite and indefinite books, counts two through five and optional yesterday. Round trips measure rule consistency only. A separate out-of-pattern prompt exercises mocked provider retry. Include independent tests for ba as a verb, subject agreement, plural counts, and empty output. Heuristics cannot disambiguate all uses of ba.

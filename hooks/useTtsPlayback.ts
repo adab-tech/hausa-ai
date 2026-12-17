@@ -130,6 +130,7 @@ export function useTtsPlayback(speakerId: number | null, showToast: (message: st
   // handlePlaySpeech reads this ref instead, so the second call in the
   // same tick correctly sees "already active" and stops instead of
   // restarting.
+  const requestedAt = useRef(0);
   const activeMessageIdRef = useRef<string | null>(null);
 
   const stopCurrent = () => {
@@ -181,6 +182,15 @@ export function useTtsPlayback(speakerId: number | null, showToast: (message: st
     }
     const audio = new Audio(url);
     ttsAudioRef.current = audio;
+    if (index === 0) {
+      audio.addEventListener?.('playing', () => {
+        if (ttsAudioRef.current !== audio) return;
+        // In-page only. No text, voice ID, audio or network telemetry.
+        window.dispatchEvent(new CustomEvent('murya:first-playing', {
+          detail: { elapsedMs: Math.round(performance.now() - requestedAt.current) },
+        }));
+      }, { once: true });
+    }
 
     const failPlayback = (error: unknown) => {
       if (ttsAudioRef.current !== audio) return;
@@ -220,6 +230,7 @@ export function useTtsPlayback(speakerId: number | null, showToast: (message: st
     }
 
     stopCurrent();
+    requestedAt.current = performance.now();
     activeMessageIdRef.current = messageId;
     if (!text.trim() || (messageId === 'draft:local' && (!local || /\p{N}/u.test(text)))) {
       finish();

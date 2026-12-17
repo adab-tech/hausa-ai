@@ -539,3 +539,47 @@ speaker, "solving a problem without waiting for someone to do it"
 (A. D. Abubakar, 2026). The demonstrated division of labor — global
 institutions release data, local experts build and own the models — is itself
 a scalable model for language technology equity.
+
+## 17 December 2026 · Hausa quality and Saurara addendum
+
+**Status — offline candidate pending founder approval.** Source revision [23bba01](https://github.com/adab-tech/hausa-ai/commit/23bba0151297e87828a9fc42fd912f7b30ce3099). This addendum preserves the original July training history. See [the revised constitution](hausa_constitution.md) and [evaluation instructions](../evaluation/hausa/README.md).
+
+### Production evidence
+
+On the public app the reported school example returned “Yara suna zuwa makaranta domin su koyi karatu da rubutu.” This is a local rule and a known development item. In a fresh explicit translation request, “She did not buy the three books yesterday” yielded “Murya ga ni a cikin ƙarami a cikin ƙarami a cikin ƙarami ga jiya.” The answer lost the subject, negation, transaction and count. A possible correction is “Ba ta sayi littattafan nan uku ba jiya.” In the other direction, “Ba mu samu ruwan sha ba tun jiya” correctly retained negation and time in English. This tiny sample cannot estimate system accuracy or identify a specific upstream model.
+
+The live English-to-Hausa glossary uses only 20 English headwords. The majority-omission check requires three matching terms and ignores many inflections. Only one of the original 20 English-to-Hausa reference prompts reached that threshold in isolation. The school template now intercepts that item first. Chat and document translation have limited local coverage. A document that requires a remote translation needs explicit opt-in and has a 3,900-character limit. The general relay can still produce serious errors.
+
+### Candidate and decision
+
+The candidate revises prompts in the production relay, Python chat and voice routers. It removes mandatory courtly formulas, unsolicited factual digressions and the unverified instruction to assign tone mechanically. An explicit translation receives a separate target-language directive. Offline checks reject some repeated runs, polarity loss and changed quantities, retry through the existing free-only path and then abstain on persistent invalid content. This covers explicit translations recognised by the parser. It does not validate arbitrary dialogue, agreement, every numerical reading or indirect negation. Idioms and paraphrases can still trigger false alarms. Do not use this candidate as an independent judge.
+
+All 40 existing translation references passed the candidate filter. An earlier draft incorrectly rejected ₦500 rendered as naira ɗari biyar. The revised test covers the number-word equivalent. A mocked relay rejected the observed repetition and accepted a valid alternative, then withheld two erroneous replies. These checks cover implementation behaviour only. No new weights, external provider or speech processing were deployed.
+
+### Acoustic pilot
+
+Archived [Murya demos](https://github.com/adab-tech/hausa-ai/tree/23bba0151297e87828a9fc42fd912f7b30ce3099/landing/samples) and [two WAXAL controls](https://github.com/adab-tech/hausa-ai/tree/23bba0151297e87828a9fc42fd912f7b30ce3099/data/mos_ground_truth) were verified against their GitHub blob hashes. None are captures of the browser timing run. Controls use different utterances. No cross-clip phonetic similarity score is valid here.
+
+| Clip | Original LUFS | Matched LUFS | Original → matched true peak in dBTP | Start / end removed in seconds |
+|---|---:|---:|---|---|
+| Malama Asabe | −14.52 | −18.01 | −0.47 → −3.95 | 0 / 0 |
+| Malam Garba | −14.00 | −18.00 | −0.46 → −4.47 | 0 / 0 |
+| WAXAL gt0 | −22.38 | −18.00 | −9.20 → −4.74 | 1.600 / 3.840 |
+| WAXAL gt1 | −21.08 | −18.00 | −9.01 → −6.08 | 7.060 / 4.788 |
+
+The analyst-selected pilot target is −18 LUFS integrated, ±0.5 LU, with a −1.5 dBTP ceiling. It is provisional. FFmpeg loudnorm measured PCM16 mono waveforms. A single gain adjustment retained the recording rate and timebase. Edge trimming used 10 ms RMS windows at −55 dBFS with 150 ms of preroll and 250 ms of tail where available. Internal silence was preserved. Check boundaries by ear, particularly unvoiced consonants. The script found no full-scale samples in these sources. No clipping restoration is claimed.
+
+All four matched copies passed six engineering checks each. Paired 50 ms autocorrelation frames on a 10 ms hop showed a 95th percentile absolute pitch change of 0 cents at integer-lag resolution. This is consistent with constant gain. It says nothing about the linguistic correctness of the original contour. No pitch correction, accent rewriting, EQ, noise suppression, time stretching or model fine-tuning was performed. No listener MOS has been established.
+
+### Latency
+
+Remote Chrome, Malama Asabe, school sentence, one page. First observed click to Saurara control return took 11.247 s. Three repeats took 6.297, 5.471 and 6.174 s, median 6.174 s. These include speech duration, synthesis, browser and automation overhead. Cache state was unknown. The difference of 5.073 s is descriptive. It does not isolate download or synthesis. The interface switches to Dakata before audio starts. No valid click-to-first-sound figure can be inferred from this toggle.
+
+The candidate emits a local murya:first-playing event once on the first chunk with elapsedMs measured from the playback request to the audio element’s playing event. It contains no text or user identifiers. This is a playback-start proxy. Measure audible onset separately with a loopback capture. For each device, compare clean cache, persistent cache after reload and warm worker with fixed speakers and short and long passages. Collect at least 30 successful starts per condition alongside every failure, then report median and p95, first-chunk duration and inter-chunk gaps. Avoid speculative 88 MB downloads on metered connections.
+
+### Release conditions
+
+1. Select the founder-approved reference build and hold out new passages. Use two independent native reviewers and separate local answers from generated replies, errors and abstentions. Use the existing 0–2 dimensions and report each direction separately.
+2. Match text, speaker and playback level across baseline and candidate. Randomise blind pairs. Rate intelligibility, accent, tone, vowel duration, rhythm, glottalic consonants and phrase boundaries. Record listener regional background with consent. Inspect any disagreement before changing pronunciation.
+3. Use the report’s planned 50-listener MOS study. Publish uncertainty and failure counts. Keep the WAXAL test recordings separate from training. The four engineering clips do not establish a high MOS score.
+4. Hold deployment until no new critical errors are found and the founder approves the candidate. No numeric founder threshold has been substituted for the original criteria.
