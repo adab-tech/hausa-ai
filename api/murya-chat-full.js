@@ -48,7 +48,9 @@ export default {
           headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
           signal:AbortSignal.any([request.signal,AbortSignal.timeout(21000)]),
           body:JSON.stringify({
-            model, max_tokens:1200, reasoning:{enabled:false,exclude:true},
+            // One request can use another free provider when the primary is capacity-limited.
+            ...(model === 'openrouter/free' ? {model} : {models:[model,'google/gemma-4-26b-a4b-it:free','openrouter/free']}),
+            max_tokens:1200, reasoning:{enabled:false,exclude:true},
             messages:[{role:'system',content:system},...history,{role:'user',content:body.text.trim()}]
           })
         });
