@@ -4,7 +4,7 @@
 
 Vercel serves /api/murya-chat-full with VITE_MURYA_CHAT_RELAY=1.
 The server reads MURYA_OPENROUTER_PREVIEW_KEY (legacy name, production scope only).
-Only openrouter/free is allowed. No paid retries. Each turn accepts 4000 characters
+Try openai/gpt-oss-120b:free first, then openrouter/free for transient failures or empty answers. No paid retries. Each turn accepts 4000 characters
 and six recent messages of up to 700 characters each. Only text is supported.
 Instance-level throttling is best effort. Provider limits can interrupt chat.
 Cloud voice, attachments and live sessions remain separate.
