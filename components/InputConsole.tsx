@@ -70,6 +70,11 @@ export const InputConsole: React.FC<InputConsoleProps> = ({
             <span>{readingDraft ? 'Ana shirya sauti ko ana karantawa…' : 'A kan na’urarka · Saukar farko ≈ 88 MB'}</span>
           </div>
         )}
+        {inputText.trim() && !attachments.length && import.meta.env.VITE_MURYA_CHAT_RELAY === '1' && (
+          <p className="text-xs leading-snug text-dyn-text-secondary">
+            Idan an aika saƙo, OpenRouter da mai samar da amsa na iya karɓar saƙon da saƙonni shida da suka gabata. Kada a aika bayanan sirri.
+          </p>
+        )}
         {/* Horizontal attachment preview */}
         {attachments.length > 0 && (
           <div className="flex gap-4 overflow-x-auto no-scrollbar py-2 px-1">
