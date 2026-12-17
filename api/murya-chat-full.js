@@ -1,3 +1,4 @@
+import { translationCheck } from '../lib/translation.js';
 import { constitution, localAnswer, cleanAnswer, version } from '../lib/hausa.js';
 function reply(text, model) {
   const event = {text,isDone:true,verified:false,model,promptVersion:version};
@@ -42,10 +43,12 @@ export default {
     if (!allow(request.headers.get('x-vercel-forwarded-for') || 'unknown')) return error(429,'Try later');
     const local = localAnswer(body.text, process.env.MURYA_APPROVED_QA);
     if (local) return reply(local,'local');
-    const system = constitution(body);
+    const check = translationCheck(body.text.trim());
+    const system = constitution(body) + check.hints;
+    let rejected = false;
     const history = (Array.isArray(body.history) ? body.history : []).slice(-6)
       .filter(m => ['user','assistant'].includes(m?.role) && typeof m.text === 'string' && m.text.trim() &&
-        !(m.role === 'assistant' && /^(An kai iyakar saƙonnin|A taƙaita saƙon zuwa|Ba a samu amsar tambayar ba\.)/.test(m.text)))
+        !(m.role === 'assistant' && /^(Ban iya tabbatar da ingancin fassarar ba|An kai iyakar saƙonnin|A taƙaita saƙon zuwa|Ba a samu amsar tambayar ba\.)/.test(m.text)))
       .map(m => ({ role:m.role, content:m.text.slice(0,700) }));
     for (const model of ['google/gemma-4-31b-it:free', 'openrouter/free']) {
       if (request.signal.aborted) break;
@@ -57,6 +60,7 @@ export default {
           body:JSON.stringify({
             // One request can use another free provider when the primary is capacity-limited.
             ...(model === 'openrouter/free' ? {model} : {models:[model,'google/gemma-4-26b-a4b-it:free','openrouter/free']}),
+            ...(check.hints ? {temperature:0.1} : {}),
             max_tokens:1200, reasoning:{enabled:false,exclude:true},
             messages:[{role:'system',content:system},...history,{role:'user',content:body.text.trim()}]
           })
@@ -71,11 +75,17 @@ export default {
         if (!text || data.choices[0].finish_reason === 'length') continue;
         if (/\[manifest:|<\/?think>|\[ADDRESSEE_GENDER\]/i.test(text)) continue;
         const actual = typeof data.model === 'string' && /^[\w./:-]{1,140}$/.test(data.model) ? data.model : 'unknown';
-        return reply(cleanAnswer(text),actual);
+        const answer = cleanAnswer(text);
+        if (check.missingMost(answer)) {
+          rejected = true;
+          continue;
+        }
+        return reply(answer,actual);
       } catch {
         if (request.signal.aborted) break;
       }
     }
+    if (rejected) return reply('Ban iya tabbatar da ingancin fassarar ba. A sake gwadawa daga baya.','local');
     return error(503,'Free chat unavailable');
   }
 };
