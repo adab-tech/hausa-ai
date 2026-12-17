@@ -51,3 +51,17 @@ it('recovers from empty replies using only the free router', async () => {
   expect(mock.mock.calls.map(call => { const b = JSON.parse(call[1].body); return b.model ?? b.models[0]; }))
     .toEqual(['google/gemma-4-31b-it:free','openrouter/free']);
 });
+
+it('applies the constitution through the relay and marks the responding model', async () => {
+  const mock = vi.fn().mockResolvedValue(Response.json({model:'test/free',choices:[{message:{content:"k'asa"}}]}));
+  vi.stubGlobal('fetch', mock);
+  const res = await send({text:'Gwaji',addresseeGender:'feminine',vibe:'Academic',
+    history:[{role:'assistant',text:'Ba a samu amsar tambayar ba.'}]});
+  const body = JSON.parse(mock.mock.calls[0][1].body);
+  expect(body.messages).toHaveLength(2);
+  expect(body.messages[0].content).toContain('kike');
+  expect(body.messages[0].content).toContain('Academic');
+  expect(JSON.parse((await res.text()).slice(6))).toMatchObject({
+    model:'test/free',text:'ƙasa',verified:false,promptVersion:expect.any(String)
+  });
+});

@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 
+import { prepareForSpeech } from '../lib/gyara/speech.js';
 import { useRef, useState } from 'react';
 import { gemini } from '../services/localService.ts';
 import { chunkTextForTts } from '../utils/textChunking.ts';
@@ -211,6 +212,7 @@ export function useTtsPlayback(speakerId: number | null, showToast: (message: st
     // internally now, but doing it here too means this still helps even if
     // some future caller bypasses that.
     text = normalized || text;
+    if (local) text = prepareForSpeech(text.replace(/^([−-])(?=\d)/u, 'debe '), { stripGlosses: false });
     if (activeMessageIdRef.current === messageId) {
       stopCurrent();
       finish();
@@ -219,7 +221,7 @@ export function useTtsPlayback(speakerId: number | null, showToast: (message: st
 
     stopCurrent();
     activeMessageIdRef.current = messageId;
-    if (messageId === 'draft:local' && (!local || /\p{N}/u.test(text))) {
+    if (!text.trim() || (messageId === 'draft:local' && (!local || /\p{N}/u.test(text)))) {
       finish();
       showToast(local ? "A rubuta lambobi da kalmomi." : "Ba a iya kunna murya a wannan na’urar.");
       return;

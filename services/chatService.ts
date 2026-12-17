@@ -54,6 +54,8 @@ export async function* unifiedExchange(
     }
   }
 
+  const env = (import.meta as ImportMeta & { env?: { VITE_MURYA_CHAT_RELAY?: string } }).env;
+  const relayEnabled = env?.VITE_MURYA_CHAT_RELAY === "1";
   const body = {
     text,
     history: history.slice(-6).map((m) => ({
@@ -63,14 +65,12 @@ export async function* unifiedExchange(
     vibe,
     addresseeGender,
     mode,
-    memoryPrompt: learning.getMemoryPrompt(),
+    memoryPrompt: relayEnabled && !userAttachments?.length ? undefined : learning.getMemoryPrompt(),
     attachments: (userAttachments ?? [])
       .filter((a) => a.data)
       .map((a) => ({ mimeType: a.mimeType, data: a.data! })),
   };
 
-  const env = (import.meta as ImportMeta & { env?: { VITE_MURYA_CHAT_RELAY?: string } }).env;
-  const relayEnabled = env?.VITE_MURYA_CHAT_RELAY === "1";
   const chatUrl = relayEnabled && body.attachments.length === 0
     ? "/api/murya-chat-full"
     : `${BACKEND_URL}/api/chat`;
@@ -136,7 +136,7 @@ export async function* unifiedExchange(
             attachments: finalAttachments,
             groundingSources: [],
             isDone: true,
-            tier: "Pro",
+            tier: chatUrl === "/api/murya-chat-full" ? "Free" : "Pro",
             verified: payload.verified ?? false,
             normalized: payload.normalized,
             toneMapped: payload.tone_mapped,
@@ -147,7 +147,7 @@ export async function* unifiedExchange(
             attachments: finalAttachments,
             groundingSources: [],
             isDone: false,
-            tier: "Pro",
+            tier: chatUrl === "/api/murya-chat-full" ? "Free" : "Pro",
             verified: false,
           };
         }
@@ -165,7 +165,7 @@ export async function* unifiedExchange(
       attachments: [],
       groundingSources: [],
       isDone: true,
-      tier: "Pro",
+      tier: chatUrl === "/api/murya-chat-full" ? "Free" : "Pro",
       verified: false,
     };
   }

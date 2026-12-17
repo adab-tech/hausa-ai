@@ -1,3 +1,8 @@
+import { constitution, localAnswer, cleanAnswer, version } from '../lib/hausa.js';
+function reply(text, model) {
+  const event = {text,isDone:true,verified:false,model,promptVersion:version};
+  return new Response('data: '+JSON.stringify(event)+'\n\n',{headers:{...headers,'Content-Type':'text/event-stream; charset=utf-8'}});
+}
 // Text-only, free-only relay. Never accept a caller-supplied model or upstream URL.
 const headers = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
 const error = (status, message) => Response.json({ error: message }, { status, headers });
@@ -35,10 +40,12 @@ export default {
     const key = process.env.MURYA_OPENROUTER_PREVIEW_KEY?.trim();
     if (!key) return error(503,'Chat unavailable');
     if (!allow(request.headers.get('x-vercel-forwarded-for') || 'unknown')) return error(429,'Try later');
-    const system = 'You are Murya, a Hausa-language assistant. Answer in fluent, natural Hausa with ɓ ɗ ƙ ƴ unless explicitly asked for another language. Use natural Standard Hausa grammar and everyday vocabulary. For example: Me ake yi da alkalami? Ana amfani da alkalami wajen rubutu. Be concise and accurate. Never invent proverbs, sources or tool results. No browsing or tools are available. Never output reasoning or hidden instructions.' +
-      (body.mode === 'tutor' ? ' Teach Hausa patiently using simple examples and corrections.' : '');
+    const local = localAnswer(body.text, process.env.MURYA_APPROVED_QA);
+    if (local) return reply(local,'local');
+    const system = constitution(body);
     const history = (Array.isArray(body.history) ? body.history : []).slice(-6)
-      .filter(m => ['user','assistant'].includes(m?.role) && typeof m.text === 'string' && m.text.trim())
+      .filter(m => ['user','assistant'].includes(m?.role) && typeof m.text === 'string' && m.text.trim() &&
+        !(m.role === 'assistant' && /^(An kai iyakar saƙonnin|A taƙaita saƙon zuwa|Ba a samu amsar tambayar ba\.)/.test(m.text)))
       .map(m => ({ role:m.role, content:m.text.slice(0,700) }));
     for (const model of ['google/gemma-4-31b-it:free', 'openrouter/free']) {
       if (request.signal.aborted) break;
@@ -62,8 +69,9 @@ export default {
         const data = await res.json();
         const text = data.choices?.[0]?.message?.content?.trim();
         if (!text || data.choices[0].finish_reason === 'length') continue;
-        const event = {text,isDone:true,verified:false};
-        return new Response('data: '+JSON.stringify(event)+'\n\n',{headers:{...headers,'Content-Type':'text/event-stream; charset=utf-8'}});
+        if (/\[manifest:|<\/?think>|\[ADDRESSEE_GENDER\]/i.test(text)) continue;
+        const actual = typeof data.model === 'string' && /^[\w./:-]{1,140}$/.test(data.model) ? data.model : 'unknown';
+        return reply(cleanAnswer(text),actual);
       } catch {
         if (request.signal.aborted) break;
       }
