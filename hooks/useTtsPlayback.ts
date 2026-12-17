@@ -24,7 +24,54 @@ function waitToRetry(delay: number, signal: AbortSignal): Promise<void> {
   });
 }
 
-async function loadVoiceChunk(text: string, speakerId: number, signal: AbortSignal): Promise<Blob | null> {
+// One worker per page. Keep the model warm across chunks and speaker changes.
+let engine: Worker | undefined;
+let sequence = 0;
+let retryAt = 0;
+
+function localAudio(text: string, speaker: number, signal: AbortSignal): Promise<Blob | null> {
+  if (signal.aborted || Date.now() < retryAt || /\p{N}/u.test(text)) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    let worker: Worker;
+    try {
+      worker = engine ??= new Worker('/murya-voice-v1.js', { type: 'module' });
+    } catch {
+      resolve(null);
+      return;
+    }
+    const id = ++sequence;
+    const done = (value: Blob | null) => {
+      clearTimeout(timer);
+      worker.removeEventListener('message', receive);
+      worker.removeEventListener('error', failed);
+      signal.removeEventListener('abort', cancel);
+      resolve(value);
+    };
+    const cancel = () => done(null);
+    const failed = () => {
+      worker.terminate();
+      if (worker === engine) engine = undefined;
+      retryAt = Date.now() + 60000;
+      done(null);
+    };
+    const receive = (event: MessageEvent) => {
+      if (event.data.id !== id) return;
+      if (event.data.blob?.size) done(event.data.blob);
+      else failed();
+    };
+    const timer = setTimeout(failed, 90000);
+    signal.addEventListener('abort', cancel, { once: true });
+    worker.addEventListener('message', receive);
+    worker.addEventListener('error', failed);
+    try { worker.postMessage({ id, text, speaker }); } catch { failed(); }
+  });
+}
+
+async function loadVoiceChunk(text: string, speakerId: number, signal: AbortSignal, local: boolean, relay: boolean): Promise<Blob | null> {
+  if (local) {
+    const audio = await localAudio(text, speakerId, signal);
+    if (audio || signal.aborted || !relay) return audio;
+  }
   try {
     for (let attempt = 0; !signal.aborted; attempt++) {
       const response = await fetch('/api/voice', {
@@ -63,6 +110,9 @@ export function useTtsPlayback(speakerId: number | null, showToast: (message: st
   const blobUrlRef = useRef<string | null>(null);
   const useVoiceRelay = import.meta.env.VITE_MURYA_VOICE_RELAY === "1"
     && (speakerId === null || speakerId === 0 || speakerId === 6);
+  const local = typeof Worker !== 'undefined' && typeof WebAssembly !== 'undefined'
+    && typeof window !== 'undefined' && window.isSecureContext
+    && import.meta.env.VITE_MURYA_LOCAL_VOICE !== '0' && (import.meta.env.PROD || import.meta.env.VITE_MURYA_LOCAL_VOICE === '1');
   // The chunk queue for whichever message is currently playing. Cleared on
   // every stop/pause/switch so a stale onended from a just-superseded
   // <audio> element can never advance a queue that no longer belongs to
@@ -112,7 +162,7 @@ export function useTtsPlayback(speakerId: number | null, showToast: (message: st
     const request = playbackRequestRef.current;
     let url: string;
     if (request) {
-      const pending = nextChunkRef.current ?? loadVoiceChunk(chunks[index], speakerId ?? 6, request.signal);
+      const pending = nextChunkRef.current ?? loadVoiceChunk(chunks[index], speakerId ?? 6, request.signal, local, useVoiceRelay && activeMessageIdRef.current !== "draft:local");
       nextChunkRef.current = null;
       const blob = await pending;
       if (request.signal.aborted) return;
@@ -149,7 +199,7 @@ export function useTtsPlayback(speakerId: number | null, showToast: (message: st
     audio.play().then(() => {
       // Synthesize one chunk ahead while the current audio plays.
       if (request && !request.signal.aborted && ttsAudioRef.current === audio && index + 1 < chunks.length) {
-        nextChunkRef.current = loadVoiceChunk(chunks[index + 1], speakerId ?? 6, request.signal);
+        nextChunkRef.current = loadVoiceChunk(chunks[index + 1], speakerId ?? 6, request.signal, local, useVoiceRelay && activeMessageIdRef.current !== "draft:local");
       }
     }).catch(failPlayback);
   };
@@ -169,11 +219,16 @@ export function useTtsPlayback(speakerId: number | null, showToast: (message: st
 
     stopCurrent();
     activeMessageIdRef.current = messageId;
-    if (useVoiceRelay) playbackRequestRef.current = new AbortController();
-    ttsQueueRef.current = chunkTextForTts(text, useVoiceRelay ? RELAY_CHUNK_CHARS : MAX_CHUNK_CHARS);
+    if (messageId === 'draft:local' && (!local || /\p{N}/u.test(text))) {
+      finish();
+      showToast(local ? "A rubuta lambobi da kalmomi." : "Ba a iya kunna murya a wannan na’urar.");
+      return;
+    }
+    if (local || useVoiceRelay) playbackRequestRef.current = new AbortController();
+    ttsQueueRef.current = chunkTextForTts(text, local ? 160 : useVoiceRelay ? RELAY_CHUNK_CHARS : MAX_CHUNK_CHARS);
     setPlayingSpeechId(messageId);
     void playChunkAt(0);
   };
 
-  return { playingSpeechId, handlePlaySpeech };
+  return { playingSpeechId, handlePlaySpeech, localVoiceAvailable: local };
 }

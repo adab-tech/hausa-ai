@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ha"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Murya · Local voice pilot</title>
+<style>body{margin:10vh auto;padding:1rem;max-width:38rem;font:18px/1.6 system-ui;color:#123c35;background:#f5f7f3}textarea,button,select{font:inherit;padding:.6rem;border-radius:.5rem;border:1px solid #89a69e}textarea{width:95%}button{color:white;background:#12594a}button:disabled{opacity:.55}</style>
+<h1>Murya · Saurara</h1>
+<p lang="en">Browser pilot · First use downloads a 77 MB <a href="https://huggingface.co/adab-tech/murya-piper-hausa-tts">Murya model</a> (CC BY-NC-SA 4.0) and ONNX Runtime Web. Text stays on this device. Use short, written-out Hausa sentences.</p>
+<textarea aria-label="Rubutu" maxlength="160">Sannu da aiki.</textarea>
+<select aria-label="Murya"><option value="F3">Malama Asabe</option><option value="M1">Malam Garba</option></select>
+<button>Saurara</button><p role="status"></p><audio controls></audio>
+<script type="module">
+const base = 'https://huggingface.co/adab-tech/murya-piper-hausa-tts/resolve/f61d876c377807cb88df951cc52249bfbc89e9d0/';
+const dist = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/';
+const el = s => document.querySelector(s);
+const button = el('button'), status = el('[role=status]'), player = el('audio');
+let ready;
+async function load() {
+  const ort = await import(dist + 'ort.wasm.min.mjs');
+  ort.env.wasm.numThreads = 1;
+  ort.env.wasm.wasmPaths = dist;
+  const config = await fetch(base + 'model.onnx.json').then(r => r.json());
+  const url = base + 'model.onnx';
+  const cache = await window.caches?.open('murya-pilot-v1').catch(() => null);
+  const saved = await cache?.match(url);
+  const response = saved || await fetch(url);
+  if (!response.ok) throw Error('Model download failed');
+  const data = await response.arrayBuffer();
+  if (data.byteLength !== 77063376) throw Error('Incomplete model');
+  const session = await ort.InferenceSession.create(data, { executionProviders: ['wasm'] });
+  if (!saved && cache) await cache.put(url, new Response(data)).catch(() => {});
+  return { ort, config, session };
+}
+button.onclick = async () => {
+  button.disabled = true;
+  player.pause();
+  if (player.src) { URL.revokeObjectURL(player.src); player.removeAttribute('src'); player.load(); }
+  status.textContent = 'Ana shiryawa…';
+  try {
+    const { ort, config, session } = await (ready ??= load());
+    const m = config.phoneme_id_map;
+    const text = el('textarea').value.trim().normalize('NFD').toLowerCase()
+      .replace(/[’‘\x60]/g, "'").replace(/[–—]/g, '-').replace(/\s+/g, ' ');
+    if (!/[a-zɓɗƙƴ]/.test(text) || /\d/.test(text)) throw Error('Please write words, including numbers, in Hausa.');
+    const ids = [...m['^'], ...m._];
+    for (const c of text) if (m[c]) ids.push(...m[c], ...m._);
+    ids.push(...m['$']);
+    const int = (a,d) => new ort.Tensor('int64', BigInt64Array.from(a, BigInt), d);
+    const sid = config.speaker_id_map[el('select').value];
+    const start = performance.now();
+    const output = await session.run({
+      input: int(ids,[1,ids.length]), input_lengths: int([ids.length],[1]),
+      scales: new ort.Tensor('float32', Float32Array.of(.667,1,.8),[3]), sid: int([sid],[1])
+    });
+    const ms = Math.round(performance.now()-start);
+    const samples = Object.values(output)[0].data;
+    const rate = config.audio.sample_rate;
+    const wav = new DataView(new ArrayBuffer(44+samples.length*2));
+    const tag = (n,s) => [...s].forEach((c,i)=>wav.setUint8(n+i,c.charCodeAt(0)));
+    const u32 = (n,v) => wav.setUint32(n,v,true), u16 = (n,v) => wav.setUint16(n,v,true);
+    tag(0,'RIFF'); u32(4,wav.byteLength-8); tag(8,'WAVEfmt '); u32(16,16);
+    u16(20,1); u16(22,1); u32(24,rate); u32(28,rate*2); u16(32,2); u16(34,16);
+    tag(36,'data'); u32(40,samples.length*2);
+    samples.forEach((x,i)=>wav.setInt16(44+i*2,32767*Math.max(-1,Math.min(1,x)),true));
+    player.src = URL.createObjectURL(new Blob([wav],{type:'audio/wav'}));
+    status.textContent = ms+' ms · '+(samples.length/rate).toFixed(2)+' s · '+rate+' Hz';
+    await player.play().catch(()=>{ status.textContent += ' · Press play'; });
+  } catch (e) { ready = undefined; status.textContent = 'Error: '+e.message; }
+  finally { button.disabled = false; }
+};
+</script></html>

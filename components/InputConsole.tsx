@@ -3,6 +3,8 @@ import { Attachment } from '../types.ts';
 import { Paperclip, Mic, MicOff, SendHorizontal, X } from 'lucide-react';
 
 interface InputConsoleProps {
+  onReadDraft?: () => void;
+  readingDraft?: boolean;
   inputText: string;
   setInputText: (text: string) => void;
   attachments: Attachment[];
@@ -15,6 +17,7 @@ interface InputConsoleProps {
 }
 
 export const InputConsole: React.FC<InputConsoleProps> = ({
+  onReadDraft, readingDraft,
   inputText,
   setInputText,
   attachments,
@@ -58,6 +61,15 @@ export const InputConsole: React.FC<InputConsoleProps> = ({
     >
       <div className="max-w-[900px] mx-auto space-y-4">
 
+        {onReadDraft && (inputText.trim() || readingDraft) && (
+          <div className="flex items-center gap-3 text-xs text-dyn-text-secondary">
+            <button type="button" onClick={onReadDraft} aria-pressed={readingDraft}
+              className="shrink-0 rounded-full border border-dyn-border px-4 py-2 font-semibold text-dyn-accent">
+              {readingDraft ? 'Tsayar' : 'Saurara'}
+            </button>
+            <span>{readingDraft ? 'Ana shirya sauti ko ana karantawa…' : 'A kan na’urarka · Saukar farko ≈ 88 MB'}</span>
+          </div>
+        )}
         {/* Horizontal attachment preview */}
         {attachments.length > 0 && (
           <div className="flex gap-4 overflow-x-auto no-scrollbar py-2 px-1">
