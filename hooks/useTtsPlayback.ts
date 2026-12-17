@@ -112,7 +112,7 @@ export function useTtsPlayback(speakerId: number | null, showToast: (message: st
     && (speakerId === null || speakerId === 0 || speakerId === 6);
   const local = typeof Worker !== 'undefined' && typeof WebAssembly !== 'undefined'
     && typeof window !== 'undefined' && window.isSecureContext
-    && import.meta.env.VITE_MURYA_LOCAL_VOICE !== '0' && (import.meta.env.VITE_MURYA_VOICE_RELAY === '1' || import.meta.env.VITE_MURYA_LOCAL_VOICE === '1');
+    && import.meta.env.VITE_MURYA_LOCAL_VOICE !== '0' && (import.meta.env.PROD || import.meta.env.VITE_MURYA_LOCAL_VOICE === '1');
   // The chunk queue for whichever message is currently playing. Cleared on
   // every stop/pause/switch so a stale onended from a just-superseded
   // <audio> element can never advance a queue that no longer belongs to
