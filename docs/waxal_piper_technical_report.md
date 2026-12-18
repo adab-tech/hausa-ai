@@ -144,7 +144,7 @@ benchmark sentences per speaker (greeting; culture; a ƙ-heavy proverb
   met. Important caveats, stated plainly per the project's evaluation
   standard: (1) single native-speaker listener, no paired/blinded A-B sheet
   against the actual WAXAL source clips yet; (2) mid-run checkpoint, not the
-  final epoch-2700 model; (3) does not substitute for the planned MOS study.
+  final model (epoch unconfirmed, see the July completion record); (3) does not substitute for the planned MOS study.
   Treat as a strong directional signal that the corpus-recovery segmentation
   (Section 3.3) is paying off, not as a validated equivalence claim.
 - **Native-speaker QA (2026-07-07, deployment voices).** Curating clean demo
@@ -542,7 +542,7 @@ a scalable model for language technology equity.
 
 ## 17 December 2026 · Hausa quality and Saurara addendum
 
-**Status — offline candidate pending founder approval.** Source revision [23bba01](https://github.com/adab-tech/hausa-ai/commit/23bba0151297e87828a9fc42fd912f7b30ce3099). This addendum preserves the original July training history. See [the revised constitution](hausa_constitution.md) and [evaluation instructions](../evaluation/hausa/README.md).
+**Status — staging candidate pending founder approval.** Source revision [23bba01](https://github.com/adab-tech/hausa-ai/commit/23bba0151297e87828a9fc42fd912f7b30ce3099). This addendum preserves the original July training history. See [the revised constitution](hausa_constitution.md) and [evaluation instructions](../evaluation/hausa/README.md).
 
 ### Production evidence
 
@@ -583,3 +583,7 @@ The candidate emits a local murya:first-playing event once on the first chunk wi
 2. Match text, speaker and playback level across baseline and candidate. Randomise blind pairs. Rate intelligibility, accent, tone, vowel duration, rhythm, glottalic consonants and phrase boundaries. Record listener regional background with consent. Inspect any disagreement before changing pronunciation.
 3. Use the report’s planned 50-listener MOS study. Publish uncertainty and failure counts. Keep the WAXAL test recordings separate from training. The four engineering clips do not establish a high MOS score.
 4. Hold deployment until no new critical errors are found and the founder approves the candidate. No numeric founder threshold has been substituted for the original criteria.
+
+### 17 December · RC2 provenance correction
+
+The early epoch-2700 label conflicted with the completion log. The final epoch remains unverified. Epoch 2249 is the best documented native-listener reference. V2 final is the documented deployment reference. No comparative study establishes a winner. See [inference history and split audit](inference_history.md) for transcript overlap and the distinction between model and frontend speaker IDs.

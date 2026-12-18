@@ -50,6 +50,15 @@ for (const who of ['I','She','He','We','They'])
 assert.equal(localTranslation('They did not buy four books.','ha'),'Ba su sayi littattafai huɗu ba.');
 assert.equal(localTranslation('He bought two books yesterday.','ha'),'Ya sayi littattafai biyu jiya.');
 assert.equal(localTranslation('She did not buy thirty books.','ha'),undefined);
+for (const [source,expected] of [
+  ['Ta ci abinci.', 'She ate food.'], ['Ta ci jarabawa.', 'She passed the exam.'],
+  ['Ya ci zaɓe.', 'He won the election.'], ['Sun ci wasa.', 'They won the match.'],
+  ['Ta ba ni littafi.', 'She gave me a book.'], ['Ba ta ba ni littafi ba.', 'She did not give me a book.']
+]) {
+  assert.equal(localTranslation(source,'en'),expected);
+  assert.equal(localTranslation(expected,'ha'),source);
+}
+assert.equal(localTranslation('Ta ci jarabawa amma ta gaza a hira.','en'),undefined);
 const origin='https://example.org';
 const call=async text=>{
   const r=await relay.fetch(new globalThis.Request(origin+'/api/murya-chat-full',{method:'POST',
@@ -68,6 +77,7 @@ globalThis.fetch=async (_,opts)=>{
 };
 assert.equal((await call('Write 4 in Hausa')).text,'huɗu');
 assert.equal((await call(probe)).text,good);
+assert.equal((await call('Fassara zuwa Turanci: Ta ci jarabawa.')).text,'She passed the exam.');
 assert.equal(sent.length,0);
 const remoteProbe='Translate into Hausa: Yesterday she did not buy the three books.';
 process.env.MURYA_OPENROUTER_PREVIEW_KEY='offline-mock';
@@ -75,6 +85,10 @@ assert.equal((await call(remoteProbe)).text,good);
 assert.equal((await call(remoteProbe)).model,'local-abstention');
 assert.equal(sent.length,4);
 for (const b of sent) {
+  assert.ok(b.model.endsWith(':free') && !b.models);
+  assert.equal(b.messages.length,2);
+  assert.ok(!b.messages[0].content.includes('[ADDRESSEE_GENDER]'));
+  assert.equal(b.messages[1].content,'Yesterday she did not buy the three books.');
   assert.ok(!JSON.stringify(b).includes('private'));
   assert.ok((b.models??[b.model]).every(m=>m==='openrouter/free'||m.endsWith(':free')));
 }
