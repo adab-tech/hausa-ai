@@ -66,3 +66,7 @@ The Murya outputs are hand-authored. These probes cannot establish a model ranki
 ### Historical adapter lead
 
 [finetune_llm_modal.py](../finetune_llm_modal.py) defines a Robinson LoRA job using Qwen2.5-7B-Instruct by default and the hausa-ai-llm-checkpoints volume. The configured output is /checkpoints/hausa-robinson-lora. Verify artifact existence, base revision and independent evaluation before considering this a usable translation model. No training job was started.
+
+### Staging packaging correction
+
+Commit 515d25f passed CI but its deployed chat function returned HTTP 500. Vercel reported ERR_MODULE_NOT_FOUND for the glossary under data/. The deployment intentionally excludes data/. Keep only the compact selected entries under lib/ and re-export them for the data provenance checks. Leave source corpora excluded. Check the deployed endpoint after each packaging change. A GET should return 405 POST required on a relay-enabled build. That probe checks loading only.

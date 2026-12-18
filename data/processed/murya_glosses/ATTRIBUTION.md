@@ -1,6 +1,6 @@
 # Murya staging glossary
 
-The selection in entries.js is a draft adaptation, limited to a subset of senses. The entries were selected, reordered and assigned source line numbers from revision ca99f76cb31364f5fd8c1b5ce8a19677651c3c4a. The selection is distributed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). This attribution applies to the data.
+The selection in [glossaryEntries.js](../../../lib/glossaryEntries.js) is a draft adaptation, limited to a subset of senses. The entries were selected, reordered and assigned source line numbers from revision ca99f76cb31364f5fd8c1b5ce8a19677651c3c4a. The selection is distributed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). This attribution applies to the data.
 
 - R draws from [Robinson 1914 Vol. II](../../sources/robinson-dictionary/ATTRIBUTION.md), public domain. The text retains its public-domain status.
 - W credits [English Wiktionary contributors](https://en.wiktionary.org/) via [Kaikki](https://kaikki.org/dictionary/Hausa/). See [upstream attribution](../../sources/wiktionary-hausa/ATTRIBUTION.md). For each entry, use the Hausa headword to locate its Wiktionary page and contribution history.
