@@ -1,5 +1,7 @@
 # Murya — Roadmap: from good product to reference‑grade Hausa AI
 
+> Historical roadmap. For the December 2026 relay, model evidence, current funding constraints and unresolved evaluation work, read [Inference history](inference_history.md). The original milestones below are preserved.
+
 _Honest status doc. Records what is built, what runs the system, how it learns,
 and the milestones that would make Murya a reference‑grade Hausa language‑
 technology system. Nothing here is claimed as done unless marked ✅._

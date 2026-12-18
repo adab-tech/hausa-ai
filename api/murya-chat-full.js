@@ -1,8 +1,9 @@
-import { localTranslation, parseTranslation } from '../lib/parallel.js';
-import { translationCheck } from '../lib/translation.js';
+import { parseTranslation } from '../lib/parallel.js';
+import { translationPlan } from '../lib/translationPolicy.js';
+import { translationRisk } from '../lib/translation.js';
 import { constitution, localAnswer, cleanAnswer, version } from '../lib/hausa.js';
-function reply(text, model) {
-  const event = {text,isDone:true,verified:false,model,promptVersion:version};
+function reply(text, model, evidence) {
+  const event = {text,isDone:true,verified:false,model,promptVersion:version,evidence};
   return new Response('data: '+JSON.stringify(event)+'\n\n',{headers:{...headers,'Content-Type':'text/event-stream; charset=utf-8'}});
 }
 // Text-only, free-only relay. Never accept a caller-supplied model or upstream URL.
@@ -40,21 +41,26 @@ export default {
       return error(400,'Send 1–4000 characters of text only');
     }
     const key = process.env.MURYA_OPENROUTER_PREVIEW_KEY?.trim();
-    if (!key) return error(503,'Chat unavailable');
     if (!allow(request.headers.get('x-vercel-forwarded-for') || 'unknown')) return error(429,'Try later');
     const local = localAnswer(body.text, process.env.MURYA_APPROVED_QA);
     if (local) return reply(local,'local');
     const task = parseTranslation(body.text);
-    const translation = task && localTranslation(task.source,task.target);
-    if (translation) return reply(translation,'local-grammar');
-    const check = translationCheck(task?.target === 'ha' ? 'Translate into Hausa: '+task.source : '');
-    const system = constitution(body) + check.hints;
+    const plan = task && translationPlan(task);
+    if (plan?.local) {
+      const evidence = plan.route==='local-dictionary'
+        ? plan.lexicon.entries.map(({source,line})=>({source,line})) : undefined;
+      return reply(plan.local,plan.route,evidence);
+    }
+    if (!key) return error(503,'Chat unavailable');
+    const system = plan?.system ?? constitution(body);
     let rejected = false;
     const history = task ? [] : (Array.isArray(body.history) ? body.history : []).slice(-6)
       .filter(m => ['user','assistant'].includes(m?.role) && typeof m.text === 'string' && m.text.trim() &&
         !(m.role === 'assistant' && /^(Ban iya tabbatar da ingancin fassarar ba|An kai iyakar saƙonnin|A taƙaita saƙon zuwa|Ba a samu amsar tambayar ba\.)/.test(m.text)))
       .map(m => ({ role:m.role, content:m.text.slice(0,700) }));
-    for (const model of ['google/gemma-4-31b-it:free', 'openrouter/free']) {
+    const routes = task ? ['google/gemma-4-31b-it:free','google/gemma-4-26b-a4b-it:free']
+      : ['google/gemma-4-31b-it:free','openrouter/free'];
+    for (const model of routes) {
       if (request.signal.aborted) break;
       try {
         const res = await fetch('https://openrouter.ai/api/v1/chat/completions',{
@@ -62,11 +68,11 @@ export default {
           headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
           signal:AbortSignal.any([request.signal,AbortSignal.timeout(21000)]),
           body:JSON.stringify({
-            // One request can use another free provider when the primary is capacity-limited.
-            ...(model === 'openrouter/free' ? {model} : {models:[model,'google/gemma-4-26b-a4b-it:free','openrouter/free']}),
+            // Translation attempts use named free models. Chat retains its existing fallback.
+            ...(task || model === 'openrouter/free' ? {model} : {models:[model,'google/gemma-4-26b-a4b-it:free','openrouter/free']}),
             ...(task ? {temperature:0.1} : {}),
             max_tokens:1200, reasoning:{enabled:false,exclude:true},
-            messages:[{role:'system',content:system},...history,{role:'user',content:body.text.trim()}]
+            messages:[{role:'system',content:system},...history,{role:'user',content:plan?.source ?? body.text.trim()}]
           })
         });
         if (!res.ok) {
@@ -80,7 +86,7 @@ export default {
         if (/\[manifest:|<\/?think>|\[ADDRESSEE_GENDER\]/i.test(text)) continue;
         const actual = typeof data.model === 'string' && /^[\w./:-]{1,140}$/.test(data.model) ? data.model : 'unknown';
         const answer = task?.target === 'en' ? text : cleanAnswer(text);
-        if (check.missingMost(answer)) {
+        if (translationRisk(task,answer) || plan?.missingMost(answer)) {
           rejected = true;
           continue;
         }
@@ -89,7 +95,7 @@ export default {
         if (request.signal.aborted) break;
       }
     }
-    if (rejected) return reply('Ban iya tabbatar da ingancin fassarar ba. A sake gwadawa daga baya.','local');
+    if (rejected) return reply('Ban iya tabbatar da ingancin fassarar ba. A sake gwadawa daga baya.','local-abstention');
     return error(503,'Free chat unavailable');
   }
 };
