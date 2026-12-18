@@ -6,6 +6,7 @@ as of 2026-08-22 / Vercel `app.murya.ng`).
 
 ## Unreleased · 2026-12-17 · [PR 102](https://github.com/adab-tech/hausa-ai/pull/102)
 
+- RC3 added a small source-linked glossary, local translation interface, contextual gari clauses and dictionary provenance tests. Recorded two public model probes and the historical Qwen adapter configuration in the inference history.
 - Separated explicit translation instructions from conversation and tutor prompts. Added local examples of contextual verb senses and a comparison tool for local runtimes.
 - Recorded the [inference history and WAXAL audit](inference_history.md) and amended the [constitution](hausa_constitution.md). No production provider or voice change.
 - Keep this entry under Unreleased until approval. Record the live commit and date separately.

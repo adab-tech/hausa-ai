@@ -2,8 +2,8 @@ import { parseTranslation } from '../lib/parallel.js';
 import { translationPlan } from '../lib/translationPolicy.js';
 import { translationRisk } from '../lib/translation.js';
 import { constitution, localAnswer, cleanAnswer, version } from '../lib/hausa.js';
-function reply(text, model) {
-  const event = {text,isDone:true,verified:false,model,promptVersion:version};
+function reply(text, model, evidence) {
+  const event = {text,isDone:true,verified:false,model,promptVersion:version,evidence};
   return new Response('data: '+JSON.stringify(event)+'\n\n',{headers:{...headers,'Content-Type':'text/event-stream; charset=utf-8'}});
 }
 // Text-only, free-only relay. Never accept a caller-supplied model or upstream URL.
@@ -46,7 +46,11 @@ export default {
     if (local) return reply(local,'local');
     const task = parseTranslation(body.text);
     const plan = task && translationPlan(task);
-    if (plan?.local) return reply(plan.local,'local-grammar');
+    if (plan?.local) {
+      const evidence = plan.route==='local-dictionary'
+        ? plan.lexicon.entries.map(({source,line})=>({source,line})) : undefined;
+      return reply(plan.local,plan.route,evidence);
+    }
     if (!key) return error(503,'Chat unavailable');
     const system = plan?.system ?? constitution(body);
     let rejected = false;

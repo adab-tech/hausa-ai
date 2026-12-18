@@ -41,3 +41,28 @@ Exclude repeated text from claims of unseen-text performance. Keep original file
 ## Handoff
 
 For each change, append date, PR and commit, affected path, model and prompt revision, evidence, known limits, costs, approval and rollback target. Distinguish code availability, staging and deployment. For a future Murya API, keep developer authentication and quotas separate from provider credentials. Keep retrieval optional. Never issue a client an upstream key. A public API is not enabled by this revision.
+
+## 17 December 2026 · RC3 · Staging only
+
+### Dictionary integration
+
+The relay and the [local API](../lib/muryaLocal.js) share one translation policy. Explicit translations use the complete source for grammar lookup first. Standalone selected words return alternative glosses with source keys and line numbers. Longer passages get up to five distinct headword hints. The text remains intact. Hints are provisional and can be misleading. No automatic reverse dictionary lookup or folding of hooked letters. No Newman entries, personal corrections, raw OCR contexts or web queries in this selection.
+
+The source snapshot has 20,628 Robinson rows and 2,580 Wiktionary rows. Direct use of OCR output was rejected after finding English fragments and corrupted spelling, including litdfi under book. The [staging selection](../data/processed/murya_glosses/ATTRIBUTION.md) contains 25 Robinson senses and 49 Wiktionary senses for 51 directional headwords. A source match verifies provenance only. The founder has not signed off on these senses. New phrases and idioms still require native review.
+
+On the existing 40 development prompts, two known school sentences were covered, nine further requests received lexical hints (two EN→HA, seven HA→EN) and 29 received neither a local answer nor a new dictionary hint. The earlier 20-term prompt glossary is measured separately. No neural accuracy gain was measured. The 60 gari round trips are generated development examples.
+
+### External comparison
+
+On 17 December the public [GradioTranslate Space](https://huggingface.co/spaces/samaritan-ai/GradioTranslate) returned the following for two synthetic Hausa sentences. Model names are demo labels. No API credentials or private text supplied.
+
+| Input | facebook/m2m100_418M | google/madlad400-3b-mt | Murya local rule |
+|---|---|---|---|
+| Ta sayi gari a kasuwa. | We have a lot of time in the world. | She bought a town in the market. | She bought flour at the market. |
+| Mun isa gari da dare. | We have a lot of time and time. | We arrived at night. | We arrived in town at night. |
+
+The Murya outputs are hand-authored. These probes cannot establish a model ranking. Retain both as regression cases only. No change to the production inference provider.
+
+### Historical adapter lead
+
+[finetune_llm_modal.py](../finetune_llm_modal.py) defines a Robinson LoRA job using Qwen2.5-7B-Instruct by default and the hausa-ai-llm-checkpoints volume. The configured output is /checkpoints/hausa-robinson-lora. Verify artifact existence, base revision and independent evaluation before considering this a usable translation model. No training job was started.

@@ -25,3 +25,14 @@ The purchase regression covers 160 combinations of five subjects, two polarities
 Run from the repo root under Node 22+. Run `node evaluation/hausa/replay-local.mjs rules` first. This measures local coverage only. With network egress disabled and a local model already installed, use `node evaluation/hausa/replay-local.mjs ollama MODEL_ID` or `node evaluation/hausa/replay-local.mjs llama MODEL_ID` with the exact ID advertised by your local server. Use an offline server without a proxy, cloud fallback or tools. No downloads or API keys are required by the runner.
 
 The two endpoints use loopback ports 11434 and 8080 respectively. The runner sends the 40 development sources without references or history, bypasses local grammar in model mode and stops at the first unavailable, incomplete or mismatched response. Save JSONL stdout privately. Check stderr counts and archive model digest, quantization, runtime and Git revision with the results. Model IDs alone cannot pin the weights. Human review needs a separate held-out set. Measure time per full response separately from audio startup.
+
+### RC3 local API
+
+From the repository root run `node evaluation/hausa/check-lexicon.mjs`. CI checks the one-based source references and the meaning contrasts. Call the module from a local ES module with no network or provider credentials.
+
+```js
+import { translateLocalV1 } from './lib/muryaLocal.js';
+const result = translateLocalV1({source:'gari',target:'en'});
+```
+
+Supported targets are en and ha. Supply plain source text, 1–3900 characters. Status translation is a complete grammar match, glosses are candidate senses, and uncovered has null text and needs separate handling. Evidence contains source identifiers and lines, never a provider token. See [source keys and attribution](../../data/processed/murya_glosses/ATTRIBUTION.md). This interface is in-process only. Do not expose it as a public HTTP route without developer authentication, per-key limits and an approved data policy.

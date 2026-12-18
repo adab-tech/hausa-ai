@@ -27,7 +27,7 @@ for (const row of rows) {
   const task=parseTranslation(row.text);
   const plan=translationPlan(task);
   const start=Date.now();
-  let text=plan.local, actual='local-grammar', status=text?'answer':'uncovered';
+  let text=plan.local, actual=plan.route ?? 'none', status=text?'answer':'uncovered';
   if (base) {
     // Always test the model itself, even for local grammar hits.
     text=''; actual='unknown'; status='error';

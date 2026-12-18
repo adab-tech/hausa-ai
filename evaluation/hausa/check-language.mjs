@@ -78,6 +78,11 @@ globalThis.fetch=async (_,opts)=>{
 assert.equal((await call('Write 4 in Hausa')).text,'huɗu');
 assert.equal((await call(probe)).text,good);
 assert.equal((await call('Fassara zuwa Turanci: Ta ci jarabawa.')).text,'She passed the exam.');
+const gloss=await call('Fassara zuwa Turanci: Gari');
+assert.equal(gloss.model,'local-dictionary');
+assert.equal(gloss.evidence.length,3);
+assert.ok(gloss.evidence.every(e=>e.source==='W'));
+assert.equal((await call('Translate into Hausa: greeting')).text,'gaisuwa');
 assert.equal(sent.length,0);
 const remoteProbe='Translate into Hausa: Yesterday she did not buy the three books.';
 process.env.MURYA_OPENROUTER_PREVIEW_KEY='offline-mock';
