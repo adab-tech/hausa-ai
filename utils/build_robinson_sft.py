@@ -22,21 +22,24 @@ def clean(value):
 
 def split_pairs(pairs):
     groups = {}
-    for en, ha in pairs:
-        en, ha = clean(en), clean(ha)
-        groups.setdefault(en.casefold(), set()).add(ha)
+    for en, ha, *alternatives in pairs:
+        answers = tuple(map(clean, [ha, *alternatives]))
+        if len(set(map(str.casefold, answers))) != len(answers):
+            raise ValueError("Duplicate reference")
+        groups.setdefault(clean(en).casefold(), set()).add(answers)
     if len(groups) < 2:
         raise ValueError("Need at least two distinct headwords")
-    # A single prompt must never train the model towards conflicting answers.
+    # Only a single reviewed set of equivalents is allowed per prompt.
     if any(len(values) != 1 for values in groups.values()):
         raise ValueError("Resolve multiple senses with a reviewer before training")
+    answers = {key: next(iter(values)) for key, values in groups.items()}
     keys = sorted(groups, key=lambda k: hashlib.sha256(k.encode()).digest())
     cut = max(1, len(keys) // 10)
     def examples(words):
-        return [{"messages": [
+        return [{"accepted_answers": list(answers[word]), "messages": [
             {"role": "system", "content": SYSTEM},
             {"role": "user", "content": word},
-            {"role": "assistant", "content": next(iter(groups[word]))},
+            {"role": "assistant", "content": answers[word][0]},
         ]} for word in words]
     return examples(keys[cut:]), examples(keys[:cut])
 
@@ -52,8 +55,19 @@ def reviewed_pairs(rows, selection):
         original = rows[n - 1]
         if (r["en"], r["ha"]) != (original["source_en"], original["target_ha"]):
             raise ValueError(f"Source drift at line {n}")
-        pairs.append((r["en"], r["ha"]))
+        alternatives = r.get("alternatives", [])
+        if not isinstance(alternatives, list) or (alternatives and r.get("alternative_source") != "native-review"):
+            raise ValueError("Expected native-reviewed alternatives")
+        pairs.append((r["en"], r["ha"], *map(clean, alternatives)))
     return pairs
+
+
+def accepts_answer(example, prediction):
+    """Exact single-word evaluation, preserving Hausa letter distinctions."""
+    if not isinstance(prediction, str):
+        return False
+    candidate = unicodedata.normalize("NFC", prediction).strip().casefold().removesuffix(".")
+    return any(candidate == ref.casefold() for ref in example["accepted_answers"])
 
 
 def legacy_audit(rows):

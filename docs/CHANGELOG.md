@@ -6,6 +6,7 @@ as of 2026-08-22 / Vercel `app.murya.ng`).
 
 ## Unreleased · 2026-12-18 · Qwen repair
 
+- The founder approved 25 entries. Local dictionary lookup and Qwen preparation accept yinwa and yunwa, uwa and mahaifiya, and uba and mahaifi. The [constitution](hausa_constitution.md) records the planned Central African Republic Hausa pilot separately.
 - [Qwen recovery](qwen_recovery.md) records the checkpoint search, old split audit and isolated training procedure. Qwen now uses its own chat template and trains on assistant tokens only. The builder excludes dictionary contexts, separates headwords and requires explicit review of the draft vocabulary. The Windows Qwen path skips speech jobs. No model has been trained or deployed by this change.
 
 ## Unreleased · 2026-12-17 · [PR 102](https://github.com/adab-tech/hausa-ai/pull/102)

@@ -35,15 +35,21 @@ def bundle(path):
     seen = set()
     for name in ("train", "eval"):
         data = (path / f"sft_{name}.jsonl").read_bytes()
-        rows = [json.loads(line)["messages"] for line in data.splitlines()]
+        rows = [json.loads(line) for line in data.splitlines()]
         if not rows or manifest[name] != {"rows": len(rows), "sha256": hashlib.sha256(data).hexdigest()}:
             raise ValueError("Missing or modified "+name+" data")
-        for messages in rows:
+        groups = []
+        for row in rows:
+            messages = row["messages"]
+            answers = row["accepted_answers"]
+            if not isinstance(answers, list) or not answers or answers[0] != messages[2]["content"]:
+                raise ValueError("Invalid answer group")
+            groups.append([messages[:2] + [dict(role="assistant", content=a)] for a in answers])
             word = messages[1]["content"].casefold().strip()
             if word in seen:
                 raise ValueError("Repeated headword across training or evaluation")
             seen.add(word)
-        sets.append(rows)
+        sets.append(groups)
     return manifest, sets[0][:32], sets[1][:8]
 
 
@@ -78,7 +84,9 @@ def smoke(manifest, train, evaluation):
             ids, labels = encode(tok, messages)
             return {"input_ids": torch.tensor([ids], device="cuda"),
                     "labels": torch.tensor([labels], device="cuda")}
-        inputs, held = [batch(m) for m in train], [batch(m) for m in evaluation]
+        def batches(groups):
+            return [[batch(m) for m in group] for group in groups]
+        inputs, held = batches(train), batches(evaluation)
         dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
         quant = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
                                    bnb_4bit_compute_dtype=dtype)
@@ -101,15 +109,17 @@ def smoke(manifest, train, evaluation):
         @torch.no_grad()
         def score():
             model.eval()
-            return sum(loss(x).item() for x in held) / len(held)
+            return sum(min(loss(x).item() for x in refs) for refs in held) / len(held)
 
         before = score()
         model.train()
         for i in range(0, len(inputs), 4):
             group = inputs[i:i+4]
             optimizer.zero_grad(set_to_none=True)
-            for item in group:
-                (loss(item)/len(group)).backward()
+            # Give every headword equal weight, shared across its approved answers.
+            for refs in group:
+                for item in refs:
+                    (loss(item)/(len(group)*len(refs))).backward()
             torch.nn.utils.clip_grad_norm_(params, 1.0, error_if_nonfinite=True)
             optimizer.step()
         after = score()
@@ -118,7 +128,7 @@ def smoke(manifest, train, evaluation):
         model.save_pretrained(output, safe_serialization=True)
         tok.save_pretrained(output)
         report = dict(model=MODEL, revision=REVISION, source=manifest, train_rows=len(inputs),
-                      eval_rows=len(held), mean_loss_before=before, mean_loss_after=after,
+                      eval_rows=len(held), mean_best_loss_before=before, mean_best_loss_after=after,
                       path=str(output), sha256=hashlib.sha256((output/"adapter_model.safetensors").read_bytes()).hexdigest())
         (output/"run.json").write_text(json.dumps(report, indent=2))
         volume.commit()

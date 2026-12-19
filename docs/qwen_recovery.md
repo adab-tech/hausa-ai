@@ -12,12 +12,24 @@ Run `python build_robinson_sft.py --audit` against the complete repository check
 
 The replacement builder deduplicates normalized English headwords, rejects contradictory targets for the same prompt, and reserves roughly 10% of distinct words. Keep ambiguous senses for a separate sentence-based corpus. Preserve hooked letters and never invent dialect labels. Do not use this word-level smoke test to choose a conversational provider.
 
+## Founder review
+
+The founder approved all 25 proposed headwords on 18 December 2026. Keep the original Robinson forms and line numbers in the private review. Add `"alternative_source": "native-review"` and an `alternatives` array to these records.
+
+| English | Source form | alternatives |
+| --- | --- | --- |
+| hunger | yunwa | `["yinwa"]` |
+| mother | uwa | `["mahaifiya"]` |
+| father | uba | `["mahaifi"]` |
+
+The local dictionary returns both forms and accepts all six in reverse. The Qwen bundle groups references by headword before splitting. Each training headword has equal weight, divided equally among its answers. The offline helper `accepts_answer` checks one prediction against any approved answer. The GPU diagnostic averages the lowest reference loss per held-out word. The two held-out words are work and city. Neither tests the three pairs. See the [language constitution](hausa_constitution.md) for the planned Central African Republic pilot.
+
 ## Offline checks
 
 1. From the project root run `python -m unittest discover -s evaluation/hausa -p test_qwen.py`.
-2. Run `python build_robinson_sft.py` once. It creates a private qwen_review.json in data/processed/robinson with 25 proposed pairs, all pending. It refuses to overwrite an existing review. A native reviewer may remove unsuitable entries and set approved to true only for accepted rows. Keep source lines and spellings unchanged.
+2. If the approved file is available, skip this step. To start a new review run `python build_robinson_sft.py` once. It creates a private qwen_review.json in data/processed/robinson with 25 proposed pairs, all pending. It refuses to overwrite an existing review. A native reviewer may remove unsuitable entries and set approved to true only for accepted rows. Keep source lines and spellings unchanged.
 3. Run `python build_robinson_sft.py --reviewed data/processed/robinson/qwen_review.json`. Choose a fresh directory with --output for a later revision. The original data stays intact.
-4. Run `python finetune_llm_modal.py` for local bundle validation. Use --data for a non-default directory. An unchanged 25-item selection would split into 23 training and two evaluation words. This is a dry-run count only.
+4. Run `python finetune_llm_modal.py` for local bundle validation. Use --data for a non-default directory. Local validation counted 23 training words with 26 answers and two evaluation words with one answer each.
 
 ## Optional GPU experiment
 
@@ -25,4 +37,4 @@ Only after funding approval and review, `python finetune_llm_modal.py --train-sm
 
 The script uses the [pinned Qwen tokenizer](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/blob/a09a35458c702b33eeacc393d103063234e8bc28/tokenizer_config.json), masks system and user tokens, retains the assistant end token and rejects oversized examples. It sends up to 32 training and eight evaluation rows and records before/after mean per-example loss. It writes to a new qwen-smoke run directory, separate from the historical adapter. Save the run report and actual package versions. Stop before broader use until independently held-out sentence translations have been reviewed for semantic fidelity, tone, register and cultural fit.
 
-Local tests used fixtures. A separate check rendered the pinned Jinja template for 25 draft entries with a byte-level token stand-in. Actual BPE tokenization, PowerShell execution, GPU training, checkpoint loading and neural performance remain unverified.
+Local tests used fixtures. A separate check rendered the pinned Jinja template for all 28 accepted answers with a byte-level token stand-in. Actual BPE tokenization, PowerShell execution, GPU training, checkpoint loading and neural performance remain unverified.
