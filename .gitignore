@@ -119,3 +119,7 @@ docs/startup_and_funding_roadmap.md
 docs/cac_registration_draft.md
 docs/security_architecture_review_*.md
 docs/deep_scan_*.md
+
+# Private Qwen reviews and generated training bundles
+data/processed/robinson/qwen_review.json
+data/processed/robinson/qwen_sft/
