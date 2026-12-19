@@ -1,3 +1,4 @@
+import { localChat, chatHints, brokenChat } from '../lib/chat.js';
 import { parseTranslation } from '../lib/parallel.js';
 import { translationPlan } from '../lib/translationPolicy.js';
 import { translationRisk } from '../lib/translation.js';
@@ -51,15 +52,18 @@ export default {
         ? plan.lexicon.entries.map(({source,line})=>({source,line})) : undefined;
       return reply(plan.local,plan.route,evidence);
     }
-    if (!key) return error(503,'Chat unavailable');
-    const system = plan?.system ?? constitution(body);
-    let rejected = false;
     const history = task ? [] : (Array.isArray(body.history) ? body.history : []).slice(-6)
       .filter(m => ['user','assistant'].includes(m?.role) && typeof m.text === 'string' && m.text.trim() &&
-        !(m.role === 'assistant' && /^(Ban iya tabbatar da ingancin fassarar ba|An kai iyakar saƙonnin|A taƙaita saƙon zuwa|Ba a samu amsar tambayar ba\.)/.test(m.text)))
+        !(m.role === 'assistant' && /^(Ban sami amsa mai gamsarwa ba|Ban iya tabbatar da ingancin fassarar ba|An kai iyakar saƙonnin|A taƙaita saƙon zuwa|Ba a samu amsar tambayar ba\.)/.test(m.text)))
       .map(m => ({ role:m.role, content:m.text.slice(0,700) }));
-    const routes = task ? ['google/gemma-4-31b-it:free','google/gemma-4-26b-a4b-it:free']
-      : ['google/gemma-4-31b-it:free','openrouter/free'];
+    if (!task) {
+      const grounded = localChat(body.text,history);
+      if (grounded) return reply(grounded,'local-chat');
+    }
+    if (!key) return error(503,'Chat unavailable');
+    const system = plan?.system ?? [constitution(body),chatHints(body.text)].filter(Boolean).join('\n');
+    let rejected = false;
+    const routes = ['google/gemma-4-31b-it:free','google/gemma-4-26b-a4b-it:free'];
     for (const model of routes) {
       if (request.signal.aborted) break;
       try {
@@ -68,9 +72,7 @@ export default {
           headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
           signal:AbortSignal.any([request.signal,AbortSignal.timeout(21000)]),
           body:JSON.stringify({
-            // Translation attempts use named free models. Chat retains its existing fallback.
-            ...(task || model === 'openrouter/free' ? {model} : {models:[model,'google/gemma-4-26b-a4b-it:free','openrouter/free']}),
-            ...(task ? {temperature:0.1} : {}),
+            model, temperature:task ? 0.1 : 0.25,
             max_tokens:1200, reasoning:{enabled:false,exclude:true},
             messages:[{role:'system',content:system},...history,{role:'user',content:plan?.source ?? body.text.trim()}]
           })
@@ -86,7 +88,7 @@ export default {
         if (/\[manifest:|<\/?think>|\[ADDRESSEE_GENDER\]/i.test(text)) continue;
         const actual = typeof data.model === 'string' && /^[\w./:-]{1,140}$/.test(data.model) ? data.model : 'unknown';
         const answer = task?.target === 'en' ? text : cleanAnswer(text);
-        if (translationRisk(task,answer) || plan?.missingMost(answer)) {
+        if (task ? (translationRisk(task,answer) || plan.missingMost(answer)) : brokenChat(answer)) {
           rejected = true;
           continue;
         }
@@ -95,6 +97,7 @@ export default {
         if (request.signal.aborted) break;
       }
     }
+    if (rejected && !task) return reply('Ban sami amsa mai gamsarwa ba. A sake gwadawa daga baya.','local-abstention');
     if (rejected) return reply('Ban iya tabbatar da ingancin fassarar ba. A sake gwadawa daga baya.','local-abstention');
     return error(503,'Free chat unavailable');
   }
