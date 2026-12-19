@@ -24,6 +24,16 @@ for (const [key,line,en,ha] of entries) {
   assert.ok(result.evidence.some(e=>e.line===line && e.source===key));
 }
 const en=source=>translateLocalV1({source,target:'en'});
+for (const [source,a,b] of [['hunger','yunwa','yinwa'],['mother','uwa','mahaifiya'],['father','uba','mahaifi']]) {
+  const result = translateLocalV1({source,target:'ha'});
+  assert.deepEqual(result.text.split(' / '),[a,b]);
+  assert.equal(result.evidence[0].source,'R');
+  assert.deepEqual(result.evidence[1],{source:'native-review',line:null});
+  for (const form of [a,b]) {
+    assert.equal(en(form.toUpperCase()+'?').text,source);
+    assert.ok(translationPlan({source:'Na ji '+form+'.',target:'en'}).system.includes(source));
+  }
+}
 assert.match(en('GARI.').text,/town, village.*flour/);
 assert.match(en('Sannu').text,/hello.*sympathy/);
 assert.equal(en('Ta sayi gari a kasuwa.').text,'She bought flour at the market.');
